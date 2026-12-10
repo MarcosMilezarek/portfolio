@@ -1,0 +1,43 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { focoPorRolagem, useMovimentoReduzido } from '@/lib/movimento';
+
+interface UseEtapaEmFocoReturn {
+  secaoRef: React.RefObject<HTMLElement | null>;
+  emFoco: number;
+  animado: boolean;
+}
+
+export function useEtapaEmFoco(quantidade: number): UseEtapaEmFocoReturn {
+  const secaoRef = useRef<HTMLElement>(null);
+  const [emFoco, setEmFoco] = useState(0);
+  const movimentoReduzido = useMovimentoReduzido();
+  const animado = !movimentoReduzido;
+
+  useEffect(() => {
+    const secao = secaoRef.current;
+    if (!secao) return;
+
+    const handleMudar = (_indice: number, progresso: number) => {
+      setEmFoco(_indice);
+
+      // Calcula --trilho: (progresso * quantidade - 0.5) / (quantidade - 1), limitado a 0..1
+      const trilho = Math.max(0, Math.min(1, (progresso * quantidade - 0.5) / (quantidade - 1)));
+      secao.style.setProperty('--trilho', String(trilho));
+    };
+
+    // Com redução de movimento, não cria ScrollTrigger
+    const cleanup = focoPorRolagem({
+      secao,
+      quantidade,
+      aoMudar: handleMudar,
+    });
+
+    return () => {
+      cleanup();
+    };
+  }, [quantidade]);
+
+  return { secaoRef, emFoco, animado };
+}
