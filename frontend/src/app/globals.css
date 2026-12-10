@@ -323,3 +323,141 @@ body {
     display: none;
   }
 }
+
+/* Carregamento */
+
+@property --carregamento-n {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+
+.carregamento {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--cor-fundo);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: carregamento-saida 0.25s linear 0.6s forwards;
+  visibility: visible;
+}
+
+.carregamento[aria-hidden='true'] {
+  visibility: visible;
+}
+
+/* Esconde após 4 segundos como rede de segurança */
+.carregamento {
+  animation: carregamento-saida 0.25s linear 0.6s forwards, carregamento-esconde 0s linear 4s;
+}
+
+@keyframes carregamento-saida {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes carregamento-esconde {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Esconde quando carregamento termina */
+html[data-carregamento='fim'] .carregamento {
+  display: none;
+}
+
+.carregamento__monograma {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 200px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cor-tinta);
+  letter-spacing: -0.04em;
+  margin-bottom: auto;
+}
+
+.carregamento__rodape {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: auto;
+  margin-left: 64px;
+  margin-bottom: 128px;
+  width: calc(100% - 64px);
+}
+
+.carregamento__contador {
+  font-family: var(--font-mono), monospace;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 64px;
+  color: var(--cor-tinta);
+  animation: carregamento-contador 0.6s linear forwards;
+  --carregamento-n: 0;
+  --c: round(down, calc(var(--carregamento-n) / 100), 1);
+  --d: round(down, calc(mod(var(--carregamento-n), 100) / 10), 1);
+  --u: mod(var(--carregamento-n), 10);
+  counter-reset: c var(--c) d var(--d) u var(--u);
+}
+
+.carregamento__contador::before {
+  content: counter(c) counter(d) counter(u) " / 100";
+}
+
+@keyframes carregamento-contador {
+  from {
+    --carregamento-n: 0;
+  }
+  to {
+    --carregamento-n: 100;
+  }
+}
+
+.carregamento__barra {
+  height: 4px;
+  background-color: var(--cor-acento);
+  width: 100%;
+  transform-origin: 0 0;
+  animation: carregamento-barra 0.6s linear forwards;
+}
+
+@keyframes carregamento-barra {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Responsive: ajusta monograma e posições para celular */
+@media (max-width: 1023px) {
+  .carregamento__monograma {
+    font-size: 96px;
+  }
+
+  .carregamento__rodape {
+    margin-left: 20px;
+    margin-bottom: 40px;
+    gap: 12px;
+  }
+
+  .carregamento__contador {
+    font-size: 48px;
+    line-height: 48px;
+  }
+}
