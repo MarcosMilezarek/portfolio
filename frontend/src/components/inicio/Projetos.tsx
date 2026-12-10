@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import React from "react";
 import { Idioma, traduzir, rotaDoIdioma, caminhoPublico } from "@/lib/idioma";
 import { Moldura } from "@/components/comum/Moldura";
 import { EspacoReservado } from "@/components/comum/EspacoReservado";
 import { destaques, secundarios } from "@/conteudo/inicio/projetos";
+import { guardarRetangulo } from "@/lib/transicaoCaso";
 import { useProjetoEmFoco } from "./useProjetoEmFoco";
 
 interface ProjetosProps {
@@ -14,6 +16,26 @@ interface ProjetosProps {
 
 export default function Projetos({ idioma }: ProjetosProps) {
   const { emFoco, registrar } = useProjetoEmFoco(destaques.length);
+
+  const handleClickGuardarRetangulo = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    slug: string
+  ) => {
+    if (
+      e.button === 0 &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.shiftKey &&
+      !e.altKey
+    ) {
+      const moldura = (e.currentTarget as HTMLElement).querySelector(
+        "[data-print-alvo]"
+      ) as Element | null;
+      if (moldura) {
+        guardarRetangulo(slug, moldura);
+      }
+    }
+  };
 
   return (
     <section
@@ -65,6 +87,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 key={projeto.slug}
                 ref={registrar(indice)}
                 className="border-b border-linha flex gap-3 items-center py-3.5 px-0"
+                aria-current={indice === emFoco ? "true" : undefined}
               >
                 {/* Marker */}
                 <div
@@ -111,7 +134,6 @@ export default function Projetos({ idioma }: ProjetosProps) {
           {destaques.map((projeto, indice) => (
             <div
               key={projeto.slug}
-              ref={registrar(indice)}
               className={`flex flex-col gap-6 ${
                 indice !== emFoco ? "hidden lg:flex" : ""
               }`}
@@ -121,13 +143,11 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 <Link
                   href={rotaDoIdioma(idioma, `/projetos/${projeto.slug}/`)}
                   className="block relative"
+                  onClick={(e) => handleClickGuardarRetangulo(e, projeto.slug)}
                   aria-label={
                     projeto.print && "arquivo" in projeto.print
                       ? `Ver caso: ${traduzir(projeto.nome, idioma)}`
                       : undefined
-                  }
-                  data-print-alvo={
-                    projeto.moldura === "notebook" ? "" : undefined
                   }
                 >
                   <Moldura
@@ -138,6 +158,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                         : undefined
                     }
                     className="w-full max-w-screen-lg"
+                    data-print-alvo=""
                   >
                     {projeto.print && "arquivo" in projeto.print ? (
                       <Image
@@ -199,6 +220,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 <Link
                   href={rotaDoIdioma(idioma, `/projetos/${projeto.slug}/`)}
                   className="flex gap-2 items-center min-h-11 shrink-0"
+                  onClick={(e) => handleClickGuardarRetangulo(e, projeto.slug)}
                 >
                   <span className="rotulo text-tinta">
                     {traduzir(projeto.textoVerCaso, idioma)}: {traduzir(projeto.nome, idioma)}
