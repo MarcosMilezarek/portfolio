@@ -23,7 +23,11 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
           <>
             <span
               lang="pt-BR"
-              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium text-[var(--cab-tinta)] uppercase tracking-widest"
+              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest"
+              style={{
+                color: 'var(--cab-tinta)',
+                transition: `color var(--duracao-tom) var(--curva-tom)`,
+              }}
               aria-current="page"
             >
               PT
@@ -32,7 +36,12 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
               href={caminhoEquivalente(pathname, "en")}
               lang="en"
               hrefLang="en"
-              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium text-[var(--cab-tinta)] opacity-60 uppercase tracking-widest transition-colors hover:opacity-100"
+              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest hover:opacity-100"
+              style={{
+                color: 'var(--cab-tinta)',
+                opacity: 0.6,
+                transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+              }}
             >
               EN
             </Link>
@@ -43,13 +52,22 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
               href={caminhoEquivalente(pathname, "pt")}
               lang="pt-BR"
               hrefLang="pt"
-              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium text-[var(--cab-tinta)] opacity-60 uppercase tracking-widest transition-colors hover:opacity-100"
+              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest hover:opacity-100"
+              style={{
+                color: 'var(--cab-tinta)',
+                opacity: 0.6,
+                transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+              }}
             >
               PT
             </Link>
             <span
               lang="en"
-              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium text-[var(--cab-tinta)] uppercase tracking-widest"
+              className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest"
+              style={{
+                color: 'var(--cab-tinta)',
+                transition: `color var(--duracao-tom) var(--curva-tom)`,
+              }}
               aria-current="page"
             >
               EN
@@ -86,12 +104,26 @@ export default function Cabecalho({
     <>
       <header
         data-cabecalho
-        className="fixed top-0 left-0 right-0 h-16 bg-[var(--cab-fundo)] border-b border-[var(--cab-linha)] z-40 flex items-center justify-between px-6 md:px-16"
+        className="fixed top-0 left-0 right-0 h-16 z-40 flex items-center justify-between px-6 md:px-16"
+        style={{
+          backgroundColor: 'var(--cab-fundo)',
+          borderColor: 'var(--cab-linha)',
+          transition: `background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom), color var(--duracao-tom) var(--curva-tom)`,
+        }}
       >
+        <style jsx>{`
+          header {
+            border-bottom-width: 1px;
+          }
+        `}</style>
         {/* Logo MM */}
         <Link
           href={rotaDoIdioma(idioma, "/")}
-          className="font-semibold text-xl leading-none text-[var(--cab-tinta)] h-11 flex items-center justify-center hover:opacity-80 transition-opacity"
+          className="font-semibold text-xl leading-none h-11 flex items-center justify-center hover:opacity-80"
+          style={{
+            color: 'var(--cab-tinta)',
+            transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+          }}
           aria-label="Marcos Milezarek - Ir para a página inicial"
         >
           MM
@@ -104,7 +136,21 @@ export default function Cabecalho({
           aria-expanded={menuAberto}
           aria-controls="menu"
           aria-haspopup="dialog"
-          className="font-mono text-xs font-medium text-[var(--cab-tinta)] uppercase tracking-widest h-11 px-3 border border-[var(--cab-tinta)] transition-colors hover:bg-[var(--cab-tinta)] hover:text-[var(--cab-fundo)] hidden md:flex items-center justify-center"
+          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 hidden md:flex items-center justify-center"
+          style={{
+            color: 'var(--cab-tinta)',
+            borderColor: 'var(--cab-tinta)',
+            borderWidth: '1px',
+            transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--cab-tinta)';
+            e.currentTarget.style.color = 'var(--cab-fundo)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.color = 'var(--cab-tinta)';
+          }}
         >
           {textos.menu}
         </button>
@@ -116,7 +162,21 @@ export default function Cabecalho({
           aria-expanded={menuAberto}
           aria-controls="menu"
           aria-haspopup="dialog"
-          className="font-mono text-xs font-medium text-[var(--cab-tinta)] uppercase tracking-widest h-11 px-3 border border-[var(--cab-tinta)] transition-colors hover:bg-[var(--cab-tinta)] hover:text-[var(--cab-fundo)] flex md:hidden items-center justify-center"
+          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 flex md:hidden items-center justify-center"
+          style={{
+            color: 'var(--cab-tinta)',
+            borderColor: 'var(--cab-tinta)',
+            borderWidth: '1px',
+            transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--cab-tinta)';
+            e.currentTarget.style.color = 'var(--cab-fundo)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+            e.currentTarget.style.color = 'var(--cab-tinta)';
+          }}
         >
           {textos.menu}
         </button>
@@ -127,7 +187,21 @@ export default function Cabecalho({
 
           <Link
             href={rotaDoIdioma(idioma, "/#contato")}
-            className="font-mono text-xs font-medium text-[var(--cab-tinta)] uppercase tracking-widest h-11 px-3 border border-[var(--cab-tinta)] transition-colors hover:bg-[var(--cab-tinta)] hover:text-[var(--cab-fundo)] hidden lg:flex items-center justify-center"
+            className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 hidden lg:flex items-center justify-center"
+            style={{
+              color: 'var(--cab-tinta)',
+              borderColor: 'var(--cab-tinta)',
+              borderWidth: '1px',
+              transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.backgroundColor = 'var(--cab-tinta)';
+              e.currentTarget.style.color = 'var(--cab-fundo)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.color = 'var(--cab-tinta)';
+            }}
           >
             {textos.vamosCconversar}
           </Link>
