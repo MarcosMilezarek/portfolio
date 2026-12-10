@@ -1,0 +1,165 @@
+'use client';
+
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  ReactNode,
+} from 'react';
+import { usePathname } from 'next/navigation';
+import gsap from 'gsap';
+import ScrollTrigger from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import {
+  registrarPlugins,
+  movimentoReduzido,
+  revelarPorLinha,
+} from '@/lib/movimento';
+
+interface ContextoMovimento {
+  pausarRolagem: () => void;
+  retomarRolagem: () => void;
+  irAoTopo: () => void;
+}
+
+const ContextoMovimentoComponent = createContext<ContextoMovimento | undefined>(
+  undefined
+);
+
+interface ProvedorMovimentoProps {
+  children: ReactNode;
+}
+
+export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
+  const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
+  const ctxRef = useRef<gsap.Context | null>(null);
+  const limpezeRef = useRef<Array<() => void>>([]);
+  const inicializado = useRef(false);
+
+  // Inicializa Lenis e GSAP
+  useEffect(() => {
+    if (inicializado.current) return;
+    inicializado.current = true;
+
+    registrarPlugins();
+
+    const reduzido = movimentoReduzido();
+
+    // Cria contexto GSAP
+    const ctx = gsap.context(() => {
+      // Sem redução de movimento, cria Lenis
+      if (!reduzido) {
+        const lenis = new Lenis({
+          lerp: 0.1,
+          autoRaf: false,
+        });
+
+        lenisRef.current = lenis;
+
+        // Liga Lenis a ScrollTrigger e ao gsap.ticker
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((t: number) => {
+          lenis.raf(t * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+      }
+    });
+
+    ctxRef.current = ctx;
+
+    return () => {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+      }
+      ctx.revert();
+    };
+  }, []);
+
+  // Refresh ao trocar de rota e após fontes carregarem
+  useEffect(() => {
+    if (!movimentoReduzido()) {
+      ScrollTrigger.refresh();
+    }
+
+    // Refresh após fontes carregarem
+    if (typeof document !== 'undefined' && document.fonts) {
+      document.fonts.ready.then(() => {
+        if (!movimentoReduzido()) {
+          ScrollTrigger.refresh();
+        }
+      });
+    }
+  }, [pathname]);
+
+  // Aplica revelação por atributo
+  useEffect(() => {
+    // Limpa revelações anteriores
+    limpezeRef.current.forEach((limpar) => limpar());
+    limpezeRef.current = [];
+
+    const aplicarRevelacoes = () => {
+      const elementos = document.querySelectorAll('[data-revelar]');
+      elementos.forEach((el) => {
+        const element = el as HTMLElement;
+        const valor = element.getAttribute('data-revelar') || '';
+        const gatilho = valor === 'carregamento' ? 'carregamento' : 'rolagem';
+
+        const limpar = revelarPorLinha(element, { gatilho: gatilho as 'rolagem' | 'carregamento' });
+        limpezeRef.current.push(limpar);
+      });
+    };
+
+    aplicarRevelacoes();
+
+    return () => {
+      limpezeRef.current.forEach((limpar) => limpar());
+      limpezeRef.current = [];
+    };
+  }, [pathname]);
+
+  // Funções do contexto
+  const pausarRolagem = () => {
+    if (lenisRef.current) {
+      lenisRef.current.stop();
+    }
+    document.documentElement.style.overflow = 'hidden';
+  };
+
+  const retomarRolagem = () => {
+    if (lenisRef.current) {
+      lenisRef.current.start();
+    }
+    document.documentElement.style.overflow = '';
+  };
+
+  const irAoTopo = () => {
+    window.scrollTo(0, 0);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true, force: true });
+    }
+  };
+
+  const valor: ContextoMovimento = {
+    pausarRolagem,
+    retomarRolagem,
+    irAoTopo,
+  };
+
+  return (
+    <ContextoMovimentoComponent.Provider value={valor}>
+      {children}
+    </ContextoMovimentoComponent.Provider>
+  );
+}
+
+export function useMovimento(): ContextoMovimento {
+  const contexto = useContext(ContextoMovimentoComponent);
+  if (!contexto) {
+    throw new Error(
+      'useMovimento deve ser usado dentro de ProvedorMovimento'
+    );
+  }
+  return contexto;
+}
