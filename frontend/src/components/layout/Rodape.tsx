@@ -22,7 +22,7 @@ export default function Rodape({ idioma }: RodapeProps) {
       className="tom-escuro bg-fundo text-tinta relative"
     >
       {/* Conteúdo principal do rodapé */}
-      <div className="relative z-10 px-5 md:px-16 pt-32 pb-6 max-w-7xl mx-auto">
+      <div className="relative z-10 px-5 md:px-16 pt-32 pb-14 md:pb-24 lg:pb-56 max-w-7xl mx-auto">
         {/* Três colunas: Navegação, Contato, Idioma */}
         <div className="flex flex-col md:flex-row gap-6 mb-14">
           {/* Navegação */}
