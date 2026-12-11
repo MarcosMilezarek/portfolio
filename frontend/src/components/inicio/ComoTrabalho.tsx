@@ -9,7 +9,7 @@ import {
   ModelingVisual,
   RequirementsVisual,
 } from './ProcessVisuals';
-import styles from './ProcessVisuals.module.css';
+import styles from './ComoTrabalho.module.css';
 import { useEtapaEmFoco } from './useEtapaEmFoco';
 
 interface ComoTrabalhoProps {
@@ -29,7 +29,7 @@ function PainelDaEtapa({ numero }: { numero: keyof typeof visuais }) {
   return (
     <div aria-hidden="true" data-painel-etapa={numero} className={styles.painel}>
       <div className={styles.placa}>
-        <Visual size="clamp(7rem, 22vw, 10rem)" />
+        <Visual size="clamp(8rem, 26vw, 16rem)" />
       </div>
     </div>
   );

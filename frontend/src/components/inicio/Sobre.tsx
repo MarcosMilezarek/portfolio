@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { Idioma } from "@/lib/idioma";
 import { caminhoPublico, traduzir } from "@/lib/idioma";
@@ -14,6 +15,7 @@ function Foto({ idioma, className }: SobreProps & { className: string }) {
       alt={traduzir(sobre.foto.alt, idioma)}
       width={sobre.foto.largura}
       height={sobre.foto.altura}
+      data-revelar-item="opacidade"
       className={`object-cover ${className}`}
     />
   );
@@ -57,6 +59,8 @@ export default function Sobre({ idioma }: SobreProps) {
             {sobre.topicos.map((topico, index) => (
               <li
                 key={index}
+                data-revelar-item
+                style={{ "--i": index } as CSSProperties}
                 className={`flex flex-col lg:flex-row gap-2 lg:gap-8 py-6 lg:py-7 border-t border-linha ${
                   index === sobre.topicos.length - 1 ? "border-b" : ""
                 }`}

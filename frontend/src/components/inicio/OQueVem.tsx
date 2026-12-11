@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Idioma } from "@/lib/idioma";
 import { traduzir } from "@/lib/idioma";
 import { secao, oQueVem } from "@/conteudo/inicio/o-que-vem";
@@ -30,6 +31,8 @@ export default function OQueVem({ idioma }: OQueVemProps) {
           {oQueVem.itens.map((item, index) => (
             <div
               key={index}
+              data-revelar-item
+              style={{ "--i": index } as CSSProperties}
               className="border-t border-linha pt-7 flex flex-col gap-4"
             >
               {/* Rótulo */}

@@ -29,7 +29,7 @@ export default function Hero({ idioma }: HeroProps) {
       aria-labelledby="titulo-inicio"
     >
       {/* Desktop portrait - positioned at right edge of viewport */}
-      <div className="hidden lg:block absolute right-0 top-0 bottom-0 w-auto h-full overflow-hidden">
+      <div data-retrato className="hidden lg:block absolute right-0 top-0 bottom-0 w-auto h-full overflow-hidden">
         <div className="h-full flex items-end">
           <Image
             src={caminhoPublico(hero.imagem.arquivo)}

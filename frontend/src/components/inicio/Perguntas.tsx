@@ -63,7 +63,7 @@ export default function Perguntas({ idioma }: PerguntasProps) {
                           aria-controls={respId}
                           id={pergId}
                           onClick={() => alternarPergunta(indice)}
-                          className="w-full flex gap-3 lg:gap-4 items-start text-left"
+                          className="group w-full flex gap-3 lg:gap-4 items-start text-left"
                         >
                           <div
                             className={`flex-shrink-0 size-2.5 mt-1.5 ${
@@ -78,7 +78,11 @@ export default function Perguntas({ idioma }: PerguntasProps) {
                             aria-hidden="true"
                           />
 
-                          <span className="t-titulo-m lg:t-titulo-l text-tinta flex-1">
+                          <span
+                            className={`t-titulo-m lg:t-titulo-l flex-1 transition-colors duration-[var(--dur-curta)] ease-[var(--curva-movimento)] group-hover:text-tinta group-focus-visible:text-tinta ${
+                              abertos[indice] ? "text-tinta" : "text-esmaecida"
+                            }`}
+                          >
                             {traduzir(pergunta.titulo, idioma)}
                           </span>
 
@@ -119,22 +123,15 @@ export default function Perguntas({ idioma }: PerguntasProps) {
                       id={respId}
                       role="region"
                       aria-labelledby={pergId}
-                      className="grid transition-all duration-[var(--duracao-tom)]"
-                      style={{
-                        gridTemplateRows: abertos[indice] ? "1fr" : "0fr",
-                      }}
+                      className={
+                        abertos[indice]
+                          ? "pb-7 transition-[opacity,translate] duration-[var(--dur-media)] ease-[var(--curva-movimento)] starting:opacity-0 starting:translate-y-[var(--deslocamento-revelar)]"
+                          : "hidden"
+                      }
                     >
-                      <div
-                        className="overflow-hidden pb-7"
-                        inert={!abertos[indice]}
-                        style={{
-                          visibility: abertos[indice] ? "visible" : "hidden",
-                        }}
-                      >
-                        <p className="t-corpo-m lg:t-corpo-l text-esmaecida">
-                          {traduzir(pergunta.resposta, idioma)}
-                        </p>
-                      </div>
+                      <p className="t-corpo-m lg:t-corpo-l text-esmaecida">
+                        {traduzir(pergunta.resposta, idioma)}
+                      </p>
                     </div>
                   </div>
                 );

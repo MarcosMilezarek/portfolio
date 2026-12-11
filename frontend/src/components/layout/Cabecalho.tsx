@@ -41,7 +41,7 @@ export function AlternadorIdioma({ idioma, rodape = false }: { idioma: Idioma; r
               style={{
                 color: corVariavel,
                 opacity: 0.6,
-                transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+                transition: `color var(--duracao-tom) var(--curva-tom), opacity var(--dur-curta) var(--curva-movimento)`,
               }}
             >
               EN
@@ -57,7 +57,7 @@ export function AlternadorIdioma({ idioma, rodape = false }: { idioma: Idioma; r
               style={{
                 color: corVariavel,
                 opacity: 0.6,
-                transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+                transition: `color var(--duracao-tom) var(--curva-tom), opacity var(--dur-curta) var(--curva-movimento)`,
               }}
             >
               PT
@@ -117,7 +117,7 @@ export default function Cabecalho({
           className="font-semibold text-xl leading-none h-11 flex items-center justify-center hover:opacity-80"
           style={{
             color: 'var(--cab-tinta)',
-            transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+            transition: `color var(--duracao-tom) var(--curva-tom), opacity var(--dur-curta) var(--curva-movimento)`,
           }}
           aria-label={textos.logoAcessivel}
         >
@@ -131,7 +131,7 @@ export default function Cabecalho({
           aria-expanded={menuAberto}
           aria-controls="menu"
           aria-haspopup="dialog"
-          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 flex items-center justify-center border border-[var(--cab-tinta)]"
+          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 flex items-center justify-center gap-2 border border-[var(--cab-tinta)]"
           style={{
             color: 'var(--cab-tinta)',
             transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
@@ -146,6 +146,17 @@ export default function Cabecalho({
           }}
         >
           {textos.menu}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            className="hidden md:block"
+          >
+            <line x1="2" y1="5" x2="14" y2="5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <line x1="2" y1="11" x2="14" y2="11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
         </button>
 
         {/* Right section: Alternador + Botão Vamos conversar */}
