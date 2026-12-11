@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Idioma } from "@/lib/idioma";
-import { rotaDoIdioma, caminhoEquivalente } from "@/lib/idioma";
+import { rotaDoIdioma, caminhoEquivalente, traduzir } from "@/lib/idioma";
 import { itens, contatos, textosCabecalho } from "@/conteudo/navegacao";
 import { useMovimento } from "@/components/movimento/ProvedorMovimento";
 import { useMovimentoReduzido } from "@/lib/movimento";
@@ -118,16 +118,16 @@ export function MenuTelaCheia({
       role="dialog"
       aria-modal="true"
       id="menu"
-      aria-label={idioma === "pt" ? "Menu de navegação" : "Navigation menu"}
-      className="fixed inset-0 z-50 bg-[var(--cor-fundo)] flex flex-col pt-20 overflow-y-auto tom-escuro"
+      aria-label={textos.menu}
+      className="fixed inset-0 z-50 bg-fundo flex flex-col overflow-y-auto tom-escuro"
     >
       {/* Barra Superior */}
-      <div className="flex items-center justify-between px-6 md:px-16 h-16 border-b border-[var(--cor-linha)] mb-16">
+      <div className="flex items-center justify-between px-5 md:px-16 h-14 md:h-16 border-b border-[var(--cor-linha)]">
         {/* Logo MM */}
         <Link
           href={rotaDoIdioma(idioma, "/")}
-          className="font-semibold text-xl leading-none text-[var(--cor-tinta)] h-11 flex items-center justify-center hover:opacity-80 transition-opacity"
-          aria-label="Marcos Milezarek - Ir para a página inicial"
+          className="font-semibold text-xl leading-none text-tinta h-11 flex items-center justify-center hover:opacity-80 transition-opacity"
+          aria-label={textos.logoAcessivel}
           onClick={handleItemClick}
         >
           MM
@@ -184,7 +184,7 @@ export function MenuTelaCheia({
           <button
             ref={botaoFecharRef}
             onClick={aoFechar}
-            className="font-mono text-xs font-medium text-[var(--cor-tinta)] uppercase tracking-widest h-11 px-3 border border-[var(--cor-tinta)] transition-colors hover:bg-[var(--cor-tinta)] hover:text-[var(--cor-fundo)] flex items-center justify-center gap-2"
+            className="font-mono text-xs font-medium text-tinta uppercase tracking-widest h-11 px-3 border border-tinta transition-colors hover:bg-tinta hover:text-fundo flex items-center justify-center gap-2"
             aria-label={textos.fechar}
           >
             {textos.fechar}
@@ -219,7 +219,7 @@ export function MenuTelaCheia({
       </div>
 
       {/* Conteúdo */}
-      <div className="flex flex-col md:flex-row gap-24 px-6 md:px-16 pb-16">
+      <div className="flex flex-col md:flex-row gap-24 px-5 md:px-16 pb-16 flex-1">
         {/* Navegação */}
         <nav className="flex-1">
           <ul className="flex flex-col gap-0">
@@ -228,9 +228,9 @@ export function MenuTelaCheia({
                 <Link
                   href={rotaDoIdioma(idioma, `/#${item.ancora}`)}
                   onClick={handleItemClick}
-                  className="block border-b border-[var(--cor-linha)] py-4 font-semibold text-5xl md:text-6xl text-[var(--cor-tinta)] transition-opacity hover:opacity-70"
+                  className="block border-b border-linha py-4 t-display-l text-tinta transition-opacity hover:opacity-70"
                 >
-                  {idioma === "pt" ? item.textoPt : item.textoEn}
+                  {traduzir(item.rotulo, idioma)}
                   <svg
                     width="32"
                     height="32"
@@ -258,27 +258,25 @@ export function MenuTelaCheia({
           {contatos.map((contato) => (
             <a
               key={contato.id}
-              href={contato.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-b border-[var(--cor-linha)] pb-3 transition-opacity hover:opacity-70"
+              href={contato.href}
+              target={contato.externo ? "_blank" : undefined}
+              rel={contato.externo ? "noopener noreferrer" : undefined}
+              className="border-b border-linha pb-3 transition-opacity hover:opacity-70"
             >
-              <div className="font-mono text-xs font-medium text-[var(--cor-tinta-esmaecida)] uppercase tracking-widest mb-1">
-                {idioma === "pt" ? contato.textoPt : contato.textoEn}
+              <div className="font-mono text-xs font-medium text-esmaecida uppercase tracking-widest mb-1">
+                {contato.rotulo}
               </div>
-              <div className="font-regular text-lg text-[var(--cor-tinta)]">
-                {contato.texto}
+              <div className="text-lg text-tinta">
+                {contato.textoVisivel}
               </div>
             </a>
           ))}
 
           {/* Disponível para vagas e freelas */}
           <div className="flex items-center gap-2 pt-6">
-            <div className="w-3 h-3 bg-[var(--cor-acento)] rounded-full flex-shrink-0" />
-            <span className="font-regular text-lg text-[var(--cor-tinta)]">
-              {idioma === "pt"
-                ? textos.disponivel
-                : textosCabecalho.en.disponivel}
+            <div className="w-3 h-3 bg-acento rounded-sm flex-shrink-0" />
+            <span className="text-lg text-tinta">
+              {textos.disponivel}
             </span>
           </div>
         </div>

@@ -104,18 +104,12 @@ export default function Cabecalho({
     <>
       <header
         data-cabecalho
-        className="fixed top-0 left-0 right-0 h-16 z-40 flex items-center justify-between px-6 md:px-16"
+        className="fixed top-0 left-0 right-0 h-14 md:h-16 z-40 flex items-center justify-between px-5 md:px-16 border-b border-[var(--cab-linha)]"
         style={{
           backgroundColor: 'var(--cab-fundo)',
-          borderColor: 'var(--cab-linha)',
           transition: `background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom), color var(--duracao-tom) var(--curva-tom)`,
         }}
       >
-        <style jsx>{`
-          header {
-            border-bottom-width: 1px;
-          }
-        `}</style>
         {/* Logo MM */}
         <Link
           href={rotaDoIdioma(idioma, "/")}
@@ -124,7 +118,7 @@ export default function Cabecalho({
             color: 'var(--cab-tinta)',
             transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
           }}
-          aria-label="Marcos Milezarek - Ir para a página inicial"
+          aria-label={textos.logoAcessivel}
         >
           MM
         </Link>
@@ -136,37 +130,9 @@ export default function Cabecalho({
           aria-expanded={menuAberto}
           aria-controls="menu"
           aria-haspopup="dialog"
-          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 hidden md:flex items-center justify-center"
+          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 flex items-center justify-center border border-[var(--cab-tinta)]"
           style={{
             color: 'var(--cab-tinta)',
-            borderColor: 'var(--cab-tinta)',
-            borderWidth: '1px',
-            transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'var(--cab-tinta)';
-            e.currentTarget.style.color = 'var(--cab-fundo)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = 'var(--cab-tinta)';
-          }}
-        >
-          {textos.menu}
-        </button>
-
-        {/* Mobile Menu Button */}
-        <button
-          ref={botaoMenuRef}
-          onClick={handleAbrirMenu}
-          aria-expanded={menuAberto}
-          aria-controls="menu"
-          aria-haspopup="dialog"
-          className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 flex md:hidden items-center justify-center"
-          style={{
-            color: 'var(--cab-tinta)',
-            borderColor: 'var(--cab-tinta)',
-            borderWidth: '1px',
             transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
           }}
           onMouseEnter={(e) => {
@@ -182,16 +148,14 @@ export default function Cabecalho({
         </button>
 
         {/* Right section: Alternador + Botão Vamos conversar */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
           <AlternadorIdioma idioma={idioma} />
 
           <Link
             href={rotaDoIdioma(idioma, "/#contato")}
-            className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 hidden lg:flex items-center justify-center"
+            className="font-mono text-xs font-medium uppercase tracking-widest h-11 px-3 flex items-center justify-center border border-[var(--cab-tinta)]"
             style={{
               color: 'var(--cab-tinta)',
-              borderColor: 'var(--cab-tinta)',
-              borderWidth: '1px',
               transition: `color var(--duracao-tom) var(--curva-tom), background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)`,
             }}
             onMouseEnter={(e) => {

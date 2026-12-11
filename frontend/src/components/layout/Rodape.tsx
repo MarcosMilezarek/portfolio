@@ -30,22 +30,19 @@ export default function Rodape({ idioma }: RodapeProps) {
             <p className="rotulo text-esmaecida">
               {traduzir(textoRotulos.navegacao, idioma)}
             </p>
-            <nav className="flex flex-col gap-1.5">
-              {itens.map((item) => (
-                <Link
-                  key={item.id}
-                  href={rotaDoIdioma(idioma, `/#${item.ancora}`)}
-                  className="t-titulo-l inline-flex items-center py-1.5 hover:opacity-80 transition-opacity"
-                >
-                  {traduzir(
-                    {
-                      pt: item.textoPt,
-                      en: item.textoEn,
-                    },
-                    idioma
-                  )}
-                </Link>
-              ))}
+            <nav aria-label={traduzir(textoRotulos.navegacao, idioma)}>
+              <ul className="flex flex-col gap-1.5">
+                {itens.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={rotaDoIdioma(idioma, `/#${item.ancora}`)}
+                      className="t-titulo-l inline-flex items-center py-1.5 hover:opacity-80 transition-opacity"
+                    >
+                      {traduzir(item.rotulo, idioma)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
           </div>
 
@@ -54,27 +51,24 @@ export default function Rodape({ idioma }: RodapeProps) {
             <p className="rotulo text-esmaecida">
               {traduzir(textoRotulos.contato, idioma)}
             </p>
-            <nav className="flex flex-col gap-1.5">
+            <ul className="flex flex-col gap-1.5">
               {contatos.map((contato) => (
-                <a
-                  key={contato.id}
-                  href={contato.url}
-                  target={
-                    contato.url?.startsWith("http")
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={
-                    contato.url?.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  className="t-titulo-l inline-flex items-center py-1.5 hover:opacity-80 transition-opacity"
-                >
-                  {contato.texto}
-                </a>
+                <li key={contato.id}>
+                  <a
+                    href={contato.href}
+                    target={contato.externo ? "_blank" : undefined}
+                    rel={
+                      contato.externo
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    className="t-titulo-l inline-flex items-center py-1.5 hover:opacity-80 transition-opacity"
+                  >
+                    {contato.textoVisivel}
+                  </a>
+                </li>
               ))}
-            </nav>
+            </ul>
           </div>
 
           {/* Idioma */}
