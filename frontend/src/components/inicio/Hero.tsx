@@ -15,6 +15,12 @@ export default function Hero({ idioma }: HeroProps) {
   const botaoVer = traduzir(hero.botoes.verProjetos, idioma);
   const alt = traduzir(hero.imagem.alt, idioma);
 
+  // Calcular altura mantendo a proporção do arquivo: 974 × 1400
+  const larguraMobile = 184;
+  const alturaMobile = Math.round(
+    (larguraMobile * hero.imagem.altura) / hero.imagem.largura
+  );
+
   return (
     <section
       id="inicio"
@@ -72,8 +78,8 @@ export default function Hero({ idioma }: HeroProps) {
           <Image
             src={caminhoPublico(hero.imagem.arquivo)}
             alt={alt}
-            width={184}
-            height={252}
+            width={larguraMobile}
+            height={alturaMobile}
             priority
             className="w-auto h-auto"
           />
