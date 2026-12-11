@@ -379,14 +379,14 @@ Critérios de aceite:
 | RF-25, CA-25, RF-26, CA-26, RF-81, CA-90, RF-58, CA-58, RNF-02, RNF-10, CA-91 | O fluxo animado e as ilustrações em estilo UML são componentes desenhados, sem biblioteca nova |
 | RF-12 (removido), CA-12 (removido) | O Hero não tem o cartão de projeto em desenvolvimento |
 | RF-10, CA-10, RNF-07, P-07 | O retrato não tem legenda de crédito visível; o crédito fica no `alt` e no arquivo de procedência |
-| Nenhum requisito alterado (ver PENDÊNCIAS P-09) | A tipografia é escolhida no protótipo |
+| Nenhum requisito alterado (ver PENDÊNCIAS P-09) | A tipografia foi escolhida pelo usuário (Geist e Geist Mono), sem protótipo |
 
 ## PENDÊNCIAS
 
 Perguntas em aberto:
 
 - P-07 Autor e arquivo exato do retrato de Ada na fonte de domínio público (Wikimedia Commons), para o crédito no texto alternativo e no arquivo de procedência do RF-10: registrar na tarefa do Hero.
-- P-09 Tipografia (Montserrat nos títulos e no corpo; rótulos em JetBrains Mono): este documento não tem requisito de tipografia (o Fora de escopo diz que fontes são decididas no protótipo), então nada foi criado. O protótipo e a arquitetura registram a escolha; se o usuário quiser, vira RNF.
+- P-09 Tipografia (Geist nos títulos e no corpo; rótulos em Geist Mono, ambas de licença livre, escolhidas pelo usuário sem protótipo): este documento não tem requisito de tipografia, então nada foi criado. A arquitetura registra a escolha; se o usuário quiser, vira RNF.
 - P-14 Texto do Sobre usa "cerca de 100 estações de trabalho" (currículo, Creral) em vez de número animado; confirmar os textos PT e EN propostos no RF-13.
 - P-15 Qual tipo de diagrama UML ilustra cada etapa do Como eu trabalho (RF-81) fica para o protótipo e a arquitetura; o requisito só exige o estilo de diagrama.
 
