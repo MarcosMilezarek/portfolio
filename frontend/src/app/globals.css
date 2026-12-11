@@ -18,8 +18,19 @@
   --cab-linha: #2A2A2D;
 
   /* Animation */
-  --duracao-tom: 240ms;
-  --curva-tom: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-curta: 240ms; /* estimado */
+  --dur-media: 500ms; /* estimado */
+  --dur-longa: 900ms; /* estimado */
+  --curva-movimento: cubic-bezier(0.16, 1, 0.3, 1); /* estimado */
+  --atraso-escalonado: 80ms; /* estimado */
+  --deslocamento-revelar: 24px; /* estimado */
+  --dur-menu-icone: 250ms; /* medido */
+  --curva-menu-icone: ease-out; /* medido */
+  --dur-zoom: 500ms; /* medido */
+  --curva-zoom: ease-out; /* medido */
+  --escala-zoom: 1.05; /* medido */
+  --duracao-tom: var(--dur-curta);
+  --curva-tom: var(--curva-movimento);
 
   /* Font variables */
   --font-sans: var(--font-geist);
@@ -296,6 +307,12 @@ body {
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --dur-curta: 0ms;
+    --dur-media: 0ms;
+    --dur-longa: 0ms;
+    --atraso-escalonado: 0ms;
+    --dur-menu-icone: 0ms;
+    --dur-zoom: 0ms;
     --duracao-tom: 0ms;
   }
 

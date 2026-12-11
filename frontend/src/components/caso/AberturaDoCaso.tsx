@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import gsap from "gsap";
 import { useMovimento } from "@/components/movimento/ProvedorMovimento";
-import { movimentoReduzido } from "@/lib/movimento";
+import { movimentoReduzido, duracaoToken, curvaToken } from "@/lib/movimento";
 import { lerRetangulo, type RetanguloPrint } from "@/lib/transicaoCaso";
 
 interface AberturaDoCasoProps {
@@ -54,15 +54,15 @@ export default function AberturaDoCaso({ slug, children }: AberturaDoCasoProps) 
         y: 0,
         scaleX: 1,
         scaleY: 1,
-        duration: 0.85,
-        ease: "expo.out",
+        duration: duracaoToken("--dur-longa"),
+        ease: curvaToken("--curva-movimento"),
         clearProps: "transform,transformOrigin,zIndex",
         onComplete: retomarRolagem,
       });
       gsap.to(resto, {
         opacity: 1,
-        duration: 0.5,
-        delay: 0.35,
+        duration: duracaoToken("--dur-media"),
+        delay: duracaoToken("--dur-media") * 0.7,
         clearProps: "opacity",
       });
     }, elemento);
