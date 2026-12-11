@@ -1,79 +1,97 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { focoPorRolagem, movimentoReduzido } from '@/lib/movimento';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
+import { focoPorRolagem, registrarPlugins, useMovimentoReduzido } from '@/lib/movimento';
 
-interface UseEtapaEmFocoReturn {
-  secaoRef: React.RefObject<HTMLElement | null>;
-  emFoco: number;
-  animado: boolean;
+const TELA_PARA_FIXAR = '(min-width: 48rem) and (min-height: 38rem)';
+
+function observarTamanho(aoMudar: () => void) {
+  const midia = window.matchMedia(TELA_PARA_FIXAR);
+  midia.addEventListener('change', aoMudar);
+  return () => midia.removeEventListener('change', aoMudar);
 }
 
-export function useEtapaEmFoco(quantidade: number): UseEtapaEmFocoReturn {
+function podeFixar() {
+  return window.matchMedia(TELA_PARA_FIXAR).matches;
+}
+
+export function useEtapaEmFoco(quantidade: number) {
   const secaoRef = useRef<HTMLElement>(null);
-  const [emFoco, setEmFoco] = useState(0);
-  const [animado, setAnimado] = useState(false);
+  const [emFoco, setEmFoco] = useState<number | null>(null);
+  const reduzido = useMovimentoReduzido();
+  const telaPermiteFixar = useSyncExternalStore(observarTamanho, podeFixar, () => false);
+  const fixo = telaPermiteFixar && !reduzido;
 
-  // Decide animado com leitura direta de window, reage à mudança de preferência
-  useEffect(() => {
-    const updateAnimado = () => {
-      setAnimado(!movimentoReduzido());
-    };
-
-    // Atualiza ao montar
-    updateAnimado();
-
-    // Ouve mudança da mídia
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    mediaQuery.addEventListener('change', updateAnimado);
-
-    return () => {
-      mediaQuery.removeEventListener('change', updateAnimado);
-    };
-  }, []);
-
-  // Cria gatilhos de foco e trilho
   useEffect(() => {
     const secao = secaoRef.current;
-    if (!secao) return;
+    if (!secao || reduzido) return;
 
-    const handleMudar = (_indice: number, progresso: number) => {
-      setEmFoco(_indice);
+    registrarPlugins();
 
-      // Calcula --trilho: (progresso * quantidade - 0.5) / (quantidade - 1), limitado a 0..1
-      const trilho = Math.max(0, Math.min(1, (progresso * quantidade - 0.5) / (quantidade - 1)));
-      secao.style.setProperty('--trilho', String(trilho));
-    };
+    const faixa = secao.querySelector<HTMLElement>('[data-faixa-etapas]');
+    let limparFoco: (() => void) | undefined;
 
-    // Com redução de movimento, não cria ScrollTrigger
-    const cleanup = focoPorRolagem({
-      secao,
-      quantidade,
-      aoMudar: handleMudar,
-    });
+    const contexto = gsap.context(() => {
+      if (faixa) {
+        let etapaAtual = -1;
+        const deslizar = gsap.quickTo(faixa, 'yPercent', {
+          duration: 0.62,
+          ease: 'power3.inOut',
+        });
 
+        limparFoco = focoPorRolagem({
+          secao,
+          quantidade,
+          aoMudar: (indice) => {
+            if (indice === etapaAtual) return;
+
+            const destino = -100 * indice;
+            if (etapaAtual === -1) {
+              gsap.set(faixa, { yPercent: destino });
+            } else {
+              deslizar(destino);
+            }
+
+            etapaAtual = indice;
+            setEmFoco(indice);
+          },
+        });
+        return;
+      }
+
+      const etapas = gsap.utils.toArray<HTMLElement>('[data-etapa]', secao);
+      etapas.forEach((etapa, indice) => {
+        const visual = etapa.querySelector<HTMLElement>('[data-visual-em-fluxo]');
+        if (!visual) return;
+
+        gsap.fromTo(visual, { y: 14, opacity: 0.75 }, {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: etapa, start: 'top 85%', once: true },
+        });
+
+        ScrollTrigger.create({
+          trigger: etapa,
+          start: 'top 60%',
+          end: 'bottom 60%',
+          onEnter: () => setEmFoco(indice),
+          onEnterBack: () => setEmFoco(indice),
+        });
+      });
+    }, secao);
+
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
-      cleanup();
+      cancelAnimationFrame(frame);
+      limparFoco?.();
+      contexto.revert();
     };
-  }, [quantidade]);
+  }, [fixo, quantidade, reduzido]);
 
-  // Refresh ScrollTrigger após animado ser aplicado
-  useEffect(() => {
-    if (!animado) return;
-
-    const secao = secaoRef.current;
-    if (!secao) return;
-
-    // Aguarda o próximo quadro para garantir que a mudança de height foi aplicada
-    const rafId = requestAnimationFrame(() => {
-      ScrollTrigger.refresh();
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-    };
-  }, [animado]);
-
-  return { secaoRef, emFoco, animado };
+  return { secaoRef, emFoco: reduzido ? null : emFoco, fixo };
 }

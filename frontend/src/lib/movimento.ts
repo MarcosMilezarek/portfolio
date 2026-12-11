@@ -108,16 +108,19 @@ export function focoPorRolagem(opcoes: {
   }
 
   const ctx = gsap.context(() => {
+    const atualizar = (trigger: ScrollTrigger) => {
+      const progresso = trigger.progress;
+      const indice = Math.floor(progresso * opcoes.quantidade);
+      const indiceLimitado = Math.min(indice, opcoes.quantidade - 1);
+      opcoes.aoMudar(indiceLimitado, progresso);
+    };
+
     ScrollTrigger.create({
       trigger: opcoes.secao,
       start: 'top top',
       end: 'bottom bottom',
-      onUpdate: (self) => {
-        const progresso = self.progress;
-        const indice = Math.floor(progresso * opcoes.quantidade);
-        const indiceLimitado = Math.min(indice, opcoes.quantidade - 1);
-        opcoes.aoMudar(indiceLimitado, progresso);
-      },
+      onUpdate: atualizar,
+      onRefresh: atualizar,
     });
   });
 
