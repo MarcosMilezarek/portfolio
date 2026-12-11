@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { montserrat, jetbrainsMono } from "@/app/fontes";
+import { geist, geistMono } from "@/app/fontes";
 import { caminhoPublico } from "@/lib/idioma";
 import { textosPaginaInicial } from "@/conteudo/metadados";
 import "@/app/globals.css";
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <html lang="pt-BR" className={`${montserrat.variable} ${jetbrainsMono.variable}`}>
+    <html lang="pt-BR" className={`${geist.variable} ${geistMono.variable}`}>
       <body className="bg-fundo text-tinta" style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", padding: "20px" }}>
         <main style={{ textAlign: "center" }}>
           <h1 style={{ fontSize: "48px", fontWeight: "500", marginBottom: "16px" }}>

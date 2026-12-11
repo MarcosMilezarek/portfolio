@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { montserrat, jetbrainsMono } from "@/app/fontes";
+import { geist, geistMono } from "@/app/fontes";
 import { langHtml, caminhoPublico } from "@/lib/idioma";
 import {
   urlSite,
@@ -60,7 +60,7 @@ export default function PtLayout({ children }: { children: ReactNode }) {
     <html
       lang={langHtml(idioma)}
       suppressHydrationWarning
-      className={`${montserrat.variable} ${jetbrainsMono.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
     >
       <body>
         <a href="#conteudo" className="sr-only">
