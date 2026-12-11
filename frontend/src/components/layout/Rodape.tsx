@@ -88,7 +88,7 @@ export default function Rodape({ idioma }: RodapeProps) {
       <div
         className="absolute left-5 md:left-16 bottom-0 overflow-clip"
         style={{
-          height: "clamp(50px, 75%, 220px)",
+          height: "min(220px, clamp(70px, 20vw, 288px))",
         }}
       >
         <p
