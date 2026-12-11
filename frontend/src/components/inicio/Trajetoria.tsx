@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Idioma } from "@/lib/idioma";
 import { traduzir } from "@/lib/idioma";
 import { secao, trajetoria } from "@/conteudo/inicio/trajetoria";
@@ -48,6 +49,8 @@ export default function Trajetoria({ idioma }: TrajetoriaProps) {
                 {grupo.entradas.map((entrada, entradaIndex) => (
                   <li
                     key={entradaIndex}
+                    data-revelar-item
+                    style={{ "--i": entradaIndex } as CSSProperties}
                     className={`flex gap-4 md:gap-6 items-start py-6 md:py-8 ${
                       entradaIndex < grupo.entradas.length - 1
                         ? "border-b border-linha"

@@ -15,6 +15,7 @@ import {
   registrarPlugins,
   movimentoReduzido,
   revelarPorLinha,
+  revelarItens,
 } from '@/lib/movimento';
 
 interface ContextoMovimento {
@@ -68,7 +69,11 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
 
     ctxRef.current = ctx;
 
+    // Habilita o estado inicial oculto do retrato do Hero (CSS), só com JS ativo
+    document.documentElement.dataset.movimento = 'ativo';
+
     return () => {
+      delete document.documentElement.dataset.movimento;
       if (lenisRef.current) {
         lenisRef.current.destroy();
       }
@@ -115,6 +120,7 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
     };
 
     aplicarRevelacoes();
+    limpezeRef.current.push(revelarItens());
 
     return () => {
       limpezeRef.current.forEach((limpar) => limpar());
