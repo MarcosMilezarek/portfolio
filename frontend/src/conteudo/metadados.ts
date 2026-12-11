@@ -14,7 +14,7 @@ export const metadadosPaginaInicial: Traduzido<{
   pt: {
     titulo: "Marcos Milezarek - Desenvolvedor Full-Stack",
     descricao:
-      "Full-stack desenvolvedor em Java, React e MySQL. Veja meus projetos e entre em contato.",
+      "Desenvolvedor full-stack em Java, React e MySQL. Veja meus projetos e entre em contato.",
   },
   en: {
     titulo: "Marcos Milezarek - Full-Stack Developer",
