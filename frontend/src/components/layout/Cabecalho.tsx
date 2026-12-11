@@ -41,7 +41,7 @@ export function AlternadorIdioma({ idioma, rodape = false }: { idioma: Idioma; r
               style={{
                 color: corVariavel,
                 opacity: 0.6,
-                transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+                transition: `color var(--duracao-tom) var(--curva-tom), opacity var(--dur-curta) var(--curva-movimento)`,
               }}
             >
               EN
@@ -57,7 +57,7 @@ export function AlternadorIdioma({ idioma, rodape = false }: { idioma: Idioma; r
               style={{
                 color: corVariavel,
                 opacity: 0.6,
-                transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+                transition: `color var(--duracao-tom) var(--curva-tom), opacity var(--dur-curta) var(--curva-movimento)`,
               }}
             >
               PT
@@ -117,7 +117,7 @@ export default function Cabecalho({
           className="font-semibold text-xl leading-none h-11 flex items-center justify-center hover:opacity-80"
           style={{
             color: 'var(--cab-tinta)',
-            transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
+            transition: `color var(--duracao-tom) var(--curva-tom), opacity var(--dur-curta) var(--curva-movimento)`,
           }}
           aria-label={textos.logoAcessivel}
         >
