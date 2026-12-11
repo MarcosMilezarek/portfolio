@@ -48,10 +48,10 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
             : 'max-w-6xl mx-auto py-32'
         }
       >
-        {/* Desktop: flex layout */}
-        <div className="hidden lg:flex gap-32 items-start h-full">
+        {/* Único DOM com layout responsivo */}
+        <div className={`flex gap-8 lg:gap-32 ${animado ? 'h-full' : ''} ${animado ? 'lg:items-start' : 'flex-col lg:items-start'}`}>
           {/* Lista de etapas */}
-          <div className="w-[720px] flex-shrink-0">
+          <div className={animado ? 'w-full lg:w-[720px] lg:flex-shrink-0' : 'w-full max-w-2xl lg:max-w-none lg:w-[720px]'}>
             <h2
               id="titulo-como-trabalho"
               data-revelar
@@ -67,7 +67,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                 return (
                   <li
                     key={index}
-                    className={`border-t border-linha py-9 relative ${
+                    className={`border-t border-linha ${animado ? 'lg:py-9 py-6' : 'py-6 lg:py-9'} relative ${
                       index === comoTrabalho.etapas.length - 1
                         ? 'border-b'
                         : ''
@@ -76,7 +76,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                     data-foco={isFocused ? 'sim' : undefined}
                   >
                     {/* Trilho container */}
-                    <div className="absolute left-[4.5px] top-[36px] flex flex-col items-center pointer-events-none">
+                    <div className={`absolute left-[4.5px] flex flex-col items-center pointer-events-none ${animado ? 'lg:top-[36px] top-[24px]' : 'top-[24px] lg:top-[36px]'}`}>
                       {/* Marcador */}
                       <div
                         className={`relative w-[10px] h-[10px] flex-shrink-0 ${
@@ -92,11 +92,11 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                       />
 
                       {/* Trilho - fio de 1px */}
-                      <div className="absolute left-[4px] top-[10px] w-px h-[62px] bg-linha-forte" />
+                      <div className={`absolute left-[4px] top-[10px] w-px bg-linha-forte ${animado ? 'lg:h-[62px] h-[36px]' : 'h-[36px] lg:h-[62px]'}`} />
 
                       {/* Trilho preenchido - 2px com scaleY */}
                       <div
-                        className="absolute left-[3px] top-[10px] w-[2px] h-[62px] bg-tinta origin-top"
+                        className={`absolute left-[3px] top-[10px] w-[2px] bg-tinta origin-top ${animado ? 'lg:h-[62px] h-[36px]' : 'h-[36px] lg:h-[62px]'}`}
                         style={{
                           transform: 'scaleY(var(--trilho))',
                           transition: animado
@@ -107,7 +107,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                     </div>
 
                     {/* Conteúdo */}
-                    <div className="flex gap-4 items-start pl-6">
+                    <div className="flex gap-3 lg:gap-4 items-start pl-6">
                       {/* Número */}
                       <span
                         className={`rotulo flex-shrink-0 ${
@@ -124,7 +124,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
 
                       {/* Título */}
                       <p
-                        className={`t-display-m flex-1 ${
+                        className={`flex-1 ${animado ? 'lg:t-display-m t-titulo-m' : 't-titulo-m lg:t-display-m'} ${
                           isFocused ? 'text-tinta' : 'text-esmaecida'
                         }`}
                         style={{
@@ -142,164 +142,37 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
             </ol>
           </div>
 
-          {/* Ilustrações - desktop: sobrepostas à direita */}
-          <div className="absolute right-16 top-0 w-[560px] h-screen pointer-events-none">
+          {/* Ilustrações */}
+          <div className={`${animado ? 'absolute right-16 top-0 w-[560px] h-screen pointer-events-none hidden lg:block' : 'w-full mt-8 space-y-8 max-w-2xl'}`}>
             {comoTrabalho.etapas.map((etapa, index) => {
               const isFocused = emFoco === index;
 
               return (
                 <div
                   key={index}
-                  style={{
-                    opacity: animado ? (isFocused ? 1 : 0) : 1,
-                    pointerEvents: !isFocused && animado ? 'none' : 'auto',
-                    transition: animado
-                      ? `opacity var(--duracao-tom) var(--curva-tom)`
-                      : 'none',
-                  }}
-                  className="absolute top-8 inset-x-0"
+                  style={
+                    animado
+                      ? {
+                          opacity: isFocused ? 1 : 0,
+                          pointerEvents: !isFocused ? 'none' : 'auto',
+                          transition: `opacity var(--duracao-tom) var(--curva-tom)`,
+                          position: 'absolute',
+                          top: '8px',
+                          left: 0,
+                          right: 0,
+                        }
+                      : {}
+                  }
                 >
                   <IlustracaoEtapa
                     etapa={(index + 1) as 1 | 2 | 3 | 4}
                     idioma={idioma}
-                    className="w-[560px] h-auto"
+                    className={animado ? 'w-[560px] h-auto hidden lg:block' : 'w-[320px] h-auto'}
                   />
                 </div>
               );
             })}
           </div>
-        </div>
-
-        {/* Mobile: lista + ilustrações */}
-        <div className="lg:hidden max-w-2xl mx-auto">
-          <h2
-            id="titulo-como-trabalho"
-            data-revelar
-            className="t-display-m mb-10 text-tinta"
-          >
-            {titulo}
-          </h2>
-
-          {/* Lista de etapas */}
-          <ol className="space-y-0">
-            {comoTrabalho.etapas.map((etapa, index) => {
-              const isFocused = emFoco === index;
-
-              return (
-                <li
-                  key={index}
-                  className={`border-t border-linha py-6 relative ${
-                    index === comoTrabalho.etapas.length - 1
-                      ? 'border-b'
-                      : ''
-                  }`}
-                  aria-current={isFocused ? 'step' : undefined}
-                  data-foco={isFocused ? 'sim' : undefined}
-                >
-                  {/* Trilho container */}
-                  <div className="absolute left-[4.5px] top-[24px] flex flex-col items-center pointer-events-none">
-                    {/* Marcador */}
-                    <div
-                      className={`relative w-[10px] h-[10px] flex-shrink-0 ${
-                        isFocused
-                          ? 'bg-tinta'
-                          : 'bg-fundo border border-esmaecida'
-                      }`}
-                      style={{
-                        transition: animado
-                          ? 'background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom)'
-                          : 'none',
-                      }}
-                    />
-
-                    {/* Trilho - fio de 1px */}
-                    <div className="absolute left-[4px] top-[10px] w-px h-[36px] bg-linha-forte" />
-
-                    {/* Trilho preenchido - 2px com scaleY */}
-                    <div
-                      className="absolute left-[3px] top-[10px] w-[2px] h-[36px] bg-tinta origin-top"
-                      style={{
-                        transform: 'scaleY(var(--trilho))',
-                        transition: animado
-                          ? 'background-color var(--duracao-tom) var(--curva-tom)'
-                          : 'none',
-                      }}
-                    />
-                  </div>
-
-                  {/* Conteúdo */}
-                  <div className="flex gap-3 items-start pl-6">
-                    {/* Número */}
-                    <span
-                      className={`rotulo flex-shrink-0 ${
-                        isFocused ? 'text-tinta' : 'text-esmaecida'
-                      }`}
-                      style={{
-                        transition: animado
-                          ? 'color var(--duracao-tom) var(--curva-tom)'
-                          : 'none',
-                      }}
-                    >
-                      {etapa.numero}
-                    </span>
-
-                    {/* Título */}
-                    <p
-                      className={`t-titulo-m flex-1 ${
-                        isFocused ? 'text-tinta' : 'text-esmaecida'
-                      }`}
-                      style={{
-                        transition: animado
-                          ? 'color var(--duracao-tom) var(--curva-tom)'
-                          : 'none',
-                      }}
-                    >
-                      {traduzir(etapa.titulo, idioma)}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-
-          {/* Ilustrações - mobile */}
-          {animado ? (
-            <div className="absolute inset-x-0 top-0 h-screen pointer-events-none">
-              {comoTrabalho.etapas.map((etapa, index) => {
-                const isFocused = emFoco === index;
-
-                return (
-                  <div
-                    key={index}
-                    style={{
-                      opacity: isFocused ? 1 : 0,
-                      pointerEvents: isFocused ? 'auto' : 'none',
-                      transition: `opacity var(--duracao-tom) var(--curva-tom)`,
-                    }}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    <IlustracaoEtapa
-                      etapa={(index + 1) as 1 | 2 | 3 | 4}
-                      idioma={idioma}
-                      className="w-[320px] h-auto"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-8 space-y-8">
-              {comoTrabalho.etapas.map((etapa, index) => (
-                <div key={index}>
-                  <IlustracaoEtapa
-                    etapa={(index + 1) as 1 | 2 | 3 | 4}
-                    idioma={idioma}
-                    className="w-[320px] h-auto"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </section>

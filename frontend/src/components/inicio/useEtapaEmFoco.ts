@@ -12,10 +12,20 @@ interface UseEtapaEmFocoReturn {
 export function useEtapaEmFoco(quantidade: number): UseEtapaEmFocoReturn {
   const secaoRef = useRef<HTMLElement>(null);
   const [emFoco, setEmFoco] = useState(0);
+  const [animado, setAnimado] = useState(false);
+  const montadomRef = useRef(false);
   const movimentoReduzido = useMovimentoReduzido();
-  const animado = !movimentoReduzido;
 
   useEffect(() => {
+    // Na primeira montagem, ativa animado se não há redução de movimento
+    if (!montadomRef.current) {
+      montadomRef.current = true;
+      if (!movimentoReduzido) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAnimado(true);
+      }
+    }
+
     const secao = secaoRef.current;
     if (!secao) return;
 
@@ -37,7 +47,7 @@ export function useEtapaEmFoco(quantidade: number): UseEtapaEmFocoReturn {
     return () => {
       cleanup();
     };
-  }, [quantidade]);
+  }, [quantidade, movimentoReduzido]);
 
   return { secaoRef, emFoco, animado };
 }
