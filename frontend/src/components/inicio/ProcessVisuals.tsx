@@ -59,7 +59,7 @@ export function BuildCiVisual({ size }: VisualProps) {
 
 export function DeployVisual({ size }: VisualProps) {
   return (
-    <VisualFrame size={size} drawingClass={styles.deploy}>
+    <VisualFrame size={size} drawingClass="">
       <div className={styles.parcel} />
       <div className={styles.deployArrow} />
     </VisualFrame>

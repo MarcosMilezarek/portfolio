@@ -8,6 +8,7 @@ import { Moldura } from "@/components/comum/Moldura";
 import { EspacoReservado } from "@/components/comum/EspacoReservado";
 import { destaques, secundarios, secao } from "@/conteudo/inicio/projetos";
 import { guardarRetangulo } from "@/lib/transicaoCaso";
+import { useMovimento } from "@/components/movimento/ProvedorMovimento";
 import { useProjetoEmFoco } from "./useProjetoEmFoco";
 
 interface ProjetosProps {
@@ -16,6 +17,12 @@ interface ProjetosProps {
 
 export default function Projetos({ idioma }: ProjetosProps) {
   const { emFoco, registrar } = useProjetoEmFoco(destaques.length);
+  const { rolarAte } = useMovimento();
+
+  const irAoProjeto = (slug: string) => {
+    const alvo = document.getElementById(`projeto-${slug}`);
+    if (alvo) rolarAte(alvo);
+  };
 
   const handleClickGuardarRetangulo = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -55,7 +62,9 @@ export default function Projetos({ idioma }: ProjetosProps) {
           {destaques.map((projeto, indice) => (
             <button
               key={projeto.slug}
-              className={`shrink-0 px-3 py-2 text-sm font-medium rounded transition-colors ${
+              type="button"
+              onClick={() => irAoProjeto(projeto.slug)}
+              className={`shrink-0 px-3 py-2 min-h-11 text-sm font-medium rounded transition-colors ${
                 indice === emFoco
                   ? "bg-acento text-sobre-acento"
                   : "bg-superficie text-esmaecida border border-linha"
@@ -81,19 +90,21 @@ export default function Projetos({ idioma }: ProjetosProps) {
           {/* Index */}
           <div className="flex flex-col gap-0">
             {destaques.map((projeto, indice) => (
-              <div
+              <button
                 key={projeto.slug}
-                className="border-b border-linha flex gap-3 items-center py-3.5 px-0"
+                type="button"
+                onClick={() => irAoProjeto(projeto.slug)}
+                className="border-b border-linha flex gap-3 items-center py-3.5 px-0 text-left"
                 aria-current={indice === emFoco ? "true" : undefined}
               >
                 {/* Marker */}
-                <div
+                <span
                   className={`shrink-0 size-2.5 ${
                     indice === emFoco ? "bg-acento" : "hidden"
                   }`}
                   aria-hidden="true"
                 />
-                <div
+                <span
                   className={`shrink-0 size-2.5 ${
                     indice === emFoco ? "hidden" : ""
                   }`}
@@ -101,7 +112,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 />
 
                 {/* Thumbnail */}
-                <div className="relative bg-superficie border border-linha h-12 w-24 shrink-0 overflow-hidden">
+                <span className="block relative bg-superficie border border-linha h-12 w-24 shrink-0 overflow-hidden">
                   {"arquivo" in projeto.print && (
                     <Image
                       src={caminhoPublico(projeto.print.arquivo)}
@@ -111,26 +122,26 @@ export default function Projetos({ idioma }: ProjetosProps) {
                       className="object-cover"
                     />
                   )}
-                </div>
+                </span>
 
                 {/* Text */}
-                <div className="flex flex-col gap-1 flex-1 min-w-0">
-                  <p
-                    className={`t-titulo-m whitespace-nowrap overflow-hidden text-ellipsis ${
+                <span className="flex flex-col gap-1 flex-1 min-w-0">
+                  <span
+                    className={`block t-titulo-m whitespace-nowrap overflow-hidden text-ellipsis ${
                       indice === emFoco ? "text-tinta" : "text-esmaecida"
                     }`}
                   >
                     {traduzir(projeto.nome, idioma)}
-                  </p>
-                  <p
-                    className={`rotulo-s whitespace-nowrap overflow-hidden text-ellipsis ${
+                  </span>
+                  <span
+                    className={`block rotulo-s whitespace-nowrap overflow-hidden text-ellipsis ${
                       indice === emFoco ? "text-tinta" : "text-esmaecida"
                     }`}
                   >
                     {traduzir(projeto.rotulo, idioma)}
-                  </p>
-                </div>
-              </div>
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
         </div>
@@ -141,6 +152,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
           {destaques.map((projeto, indice) => (
             <div
               key={projeto.slug}
+              id={`projeto-${projeto.slug}`}
               ref={registrar(indice)}
               className="flex flex-col gap-6 min-w-0"
             >
@@ -148,7 +160,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
               <div className="relative w-full min-w-0">
                 <Link
                   href={rotaDoIdioma(idioma, `/projetos/${projeto.slug}/`)}
-                  className="block relative"
+                  className="block relative group"
                   onClick={(e) => handleClickGuardarRetangulo(e, projeto.slug)}
                   aria-label={
                     projeto.print && "arquivo" in projeto.print
@@ -171,7 +183,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                         src={caminhoPublico(projeto.print.arquivo)}
                         alt={traduzir(projeto.print.alt, idioma)}
                         fill
-                        className="object-cover object-top"
+                        className="object-cover object-top [transition:transform_var(--dur-zoom)_var(--curva-zoom)] group-hover:scale-[var(--escala-zoom)] group-focus-visible:scale-[var(--escala-zoom)]"
                       />
                     ) : (
                       <>

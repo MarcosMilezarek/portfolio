@@ -15,13 +15,17 @@ import {
   registrarPlugins,
   movimentoReduzido,
   revelarPorLinha,
+  revelarItens,
 } from '@/lib/movimento';
 
 interface ContextoMovimento {
   pausarRolagem: () => void;
   retomarRolagem: () => void;
   irAoTopo: () => void;
+  rolarAte: (alvo: HTMLElement) => void;
 }
+
+const DESLOCAMENTO_CABECALHO = 64; /* estimado */
 
 const ContextoMovimentoComponent = createContext<ContextoMovimento | undefined>(
   undefined
@@ -68,7 +72,11 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
 
     ctxRef.current = ctx;
 
+    // Habilita o estado inicial oculto do retrato do Hero (CSS), só com JS ativo
+    document.documentElement.dataset.movimento = 'ativo';
+
     return () => {
+      delete document.documentElement.dataset.movimento;
       if (lenisRef.current) {
         lenisRef.current.destroy();
       }
@@ -115,6 +123,7 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
     };
 
     aplicarRevelacoes();
+    limpezeRef.current.push(revelarItens());
 
     return () => {
       limpezeRef.current.forEach((limpar) => limpar());
@@ -144,10 +153,22 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
     }
   };
 
+  const rolarAte = (alvo: HTMLElement) => {
+    if (lenisRef.current && !movimentoReduzido()) {
+      lenisRef.current.scrollTo(alvo, { offset: -DESLOCAMENTO_CABECALHO });
+    } else {
+      window.scrollTo(
+        0,
+        alvo.getBoundingClientRect().top + window.scrollY - DESLOCAMENTO_CABECALHO
+      );
+    }
+  };
+
   const valor: ContextoMovimento = {
     pausarRolagem,
     retomarRolagem,
     irAoTopo,
+    rolarAte,
   };
 
   return (

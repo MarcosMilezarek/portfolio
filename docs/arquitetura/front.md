@@ -25,7 +25,7 @@ Cores, por tom. As variáveis semânticas mudam de valor conforme a classe do bl
 
 O acento é o verde-sinal dos frames aprovados; trocar é mudar uma variável. Uso: fundo de botão principal (texto `--cor-sobre-acento`) e marcador do item em foco só sobre fundo escuro. Sobre fundo claro nunca marcador no acento (2,6:1); marcadores nos blocos claros usam `--cor-tinta`.
 
-Cabeçalho (lido por §7): `--cab-fundo`, `--cab-tinta`, `--cab-linha` valem, por padrão, os valores do tom escuro; `html[data-tom-cabecalho='claro']` os troca pelos do tom claro. Duração e curva: `--duracao-tom: 240ms`, `--curva-tom: cubic-bezier(0.16, 1, 0.3, 1)`.
+Cabeçalho (lido por §7): `--cab-fundo`, `--cab-tinta`, `--cab-linha` valem, por padrão, os valores do tom escuro; `html[data-tom-cabecalho='claro']` os troca pelos do tom claro. Duração e curva: `--duracao-tom` e `--curva-tom` derivam de `--dur-curta` (240ms) e `--curva-movimento` (`cubic-bezier(0.16, 1, 0.3, 1)`), definidos na tabela de tokens do §2.
 
 Outros: raios `0` e `2px` (`rounded-none`, `rounded-sm`); borda fina de 1 px; sem sombra em repouso. Espaçamentos: a lista do protótipo (0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64, 80, 96, 128) é a escala padrão do Tailwind (múltiplos de 4, mais `0.5` para 2), então não se redefine. Grade: margens laterais `px-5` (celular) e `px-16` (a partir de `lg`), vão `gap-4` e `gap-6`; conteúdo até 1440 px de largura, centralizado.
 
@@ -62,7 +62,7 @@ Escala tipográfica: utilitários semânticos (`@utility` no CSS), cada um com t
 Regras gerais em `globals.css`:
 - foco visível global e `scrollbar-gutter: stable` em `html` (a barra reservada reduz a área visível: a "borda direita da janela" do retrato de Ada, §5.1, é a de `documentElement.clientWidth`, não a de `innerWidth`);
 - regras do Lenis (`.lenis`, `.lenis-smooth`, `.lenis-stopped`, `[data-lenis-prevent]`) escritas à mão, sem importar CSS do pacote;
-- `@media (prefers-reduced-motion: reduce)`: `scroll-behavior: auto`, `--duracao-tom: 0ms`, `animation: none` e `transition: none` em todos os elementos, e `.carregamento { display: none }`. Esta regra cobre também a animação CSS do Carregamento (§5.10).
+- `@media (prefers-reduced-motion: reduce)`: `scroll-behavior: auto`; o `:root` zera `--duracao-tom`, `--dur-curta`, `--dur-media`, `--dur-longa`, `--atraso-escalonado`, `--dur-menu-icone` e `--dur-zoom` (tokens do §2) e volta `--escala-zoom` a 1; a regra de `*`, `*::before` e `*::after` usa `animation-duration` e `transition-duration` de `0.01ms !important` (e `animation-iteration-count: 1`), não `animation: none` nem `transition: none`; `.carregamento { display: none }`. Esta regra cobre também a animação CSS do Carregamento (§5.10).
 
 ## §2 Movimento
 
@@ -70,21 +70,27 @@ Regras gerais em `globals.css`:
 
 `src/components/movimento/ProvedorMovimento.tsx` (cliente) envolve cabeçalho, página e rodapé nos dois layouts raiz.
 
-- Registra os plugins uma vez (`registrarPlugins()`): `ScrollTrigger` e `SplitText`, de `gsap`.
+- Registra os plugins uma vez (`registrarPlugins()`): `ScrollTrigger`, `SplitText` e `CustomEase`, todos de `gsap` (sem dependência nova).
 - Sem redução de movimento: cria `new Lenis({ lerp: 0.1, autoRaf: false })`, liga `lenis.on('scroll', ScrollTrigger.update)`, `gsap.ticker.add((t) => lenis.raf(t * 1000))` e `gsap.ticker.lagSmoothing(0)`. A limpeza remove o ticker e chama `lenis.destroy()`. Com redução: Lenis não é criado e a rolagem é a nativa.
 - A cada troca de rota (`usePathname`) e depois de `document.fonts.ready`: `ScrollTrigger.refresh()`.
 - Revelação por atributo: depois da montagem e a cada troca de rota, procura `[data-revelar]` e aplica `revelarPorLinha` em cada um (valor vazio ou `rolagem`: dispara ao entrar na tela; `carregamento`: espera o sinal abaixo). Assim seções que são componentes de servidor só põem o atributo em seus títulos; não ganham arquivo cliente. A limpeza desfaz tudo.
-- Expõe por contexto `useMovimento(): { pausarRolagem(): void; retomarRolagem(): void; irAoTopo(): void }`. `pausarRolagem` chama `lenis?.stop()` e põe `overflow: hidden` em `html`; `retomarRolagem` desfaz; `irAoTopo` faz `window.scrollTo(0, 0)` e, se o Lenis existe, `lenis.scrollTo(0, { immediate: true, force: true })`. Usado pelo menu (RF-04, só `pausarRolagem` e `retomarRolagem`) e pela abertura do caso (§8, as três). Funciona com e sem Lenis.
+- Revelação de itens por atributo: na mesma passada, chama `revelarItens()` (§2, Utilitários) para os `[data-revelar-item]` (tópicos e foto do Sobre, itens da grade do O que vem, entradas da Trajetória). Fica a cargo do provedor e da lib, de modo que as seções continuam componentes de servidor, só com o atributo e o índice `--i` no `style`.
+- Marca `document.documentElement.dataset.movimento = 'ativo'` ao montar (e remove na limpeza). É o sinal "o JS rodou" que o CSS usa para ocultar o retrato do Hero (§5.1); sem JS o atributo não existe e tudo fica visível.
+- Expõe por contexto `useMovimento(): { pausarRolagem(): void; retomarRolagem(): void; irAoTopo(): void; rolarAte(alvo: HTMLElement): void }`. `pausarRolagem` chama `lenis?.stop()` e põe `overflow: hidden` em `html`; `retomarRolagem` desfaz; `irAoTopo` faz `window.scrollTo(0, 0)` e, se o Lenis existe, `lenis.scrollTo(0, { immediate: true, force: true })`. `rolarAte` leva o `alvo` à janela com `lenis.scrollTo(alvo, { offset })`, compensando o cabeçalho fixo com um número próprio marcado `/* estimado */` no código; com movimento reduzido ou sem Lenis, rola de imediato (sem animação) com a mesma compensação. Usado pelo menu (RF-04, só `pausarRolagem` e `retomarRolagem`), pela abertura do caso (§8, as três) e pelo índice de Projetos (§5.3, `rolarAte`). Funciona com e sem Lenis.
 - Âncoras da página (`#contato`): comportamento nativo do `Link`; o Lenis acompanha porque rola sobre o `scrollTop` real. Se a revisão achar o salto seco, liga-se a opção de âncoras do Lenis; não se cria função própria.
 
 ### Utilitários (`src/lib/movimento.ts`)
 
 | Nome | Assinatura | Comportamento |
 |---|---|---|
-| `registrarPlugins` | `() => void` | idempotente |
+| `registrarPlugins` | `() => void` | idempotente; registra `ScrollTrigger`, `SplitText` e `CustomEase` |
+| `duracaoToken` | `(nome: string) => number` | lê o token do `:root` com `getComputedStyle(document.documentElement)` e devolve segundos (aceita `ms` e `s`); fora do navegador ou token ausente, `0` |
+| `numeroToken` | `(nome: string) => number` | idem, para valores numéricos sem conversão de unidade (ex.: `--deslocamento-revelar`, em px); `0` se ausente |
+| `curvaToken` | `(nome: string) => string` | devolve o `ease` do GSAP para o token: `cubic-bezier(...)` é registrado uma vez com `CustomEase.create` (id `token<nome>`) e devolve o id; palavra-chave CSS (`ease-out`) passa direto; ausente, `'none'` |
 | `movimentoReduzido` | `() => boolean` | lê `matchMedia`; `false` fora do navegador |
 | `useMovimentoReduzido` | `() => boolean` | `useSyncExternalStore`; no servidor devolve `false` |
-| `revelarPorLinha` | `(el: HTMLElement, opcoes?: { gatilho?: 'rolagem' \| 'carregamento'; atraso?: number }) => () => void` | divide o texto em linhas (`SplitText`, tipo `lines`, máscara por linha, refazendo ao redimensionar e ao carregar a fonte) e sobe cada linha com `transform` e `opacity` (cerca de 0,9 s, `expo.out`, escalonadas). Com redução: não faz nada e devolve função vazia. Devolve a limpeza, que reverte a divisão. |
+| `revelarPorLinha` | `(el: HTMLElement, opcoes?: { gatilho?: 'rolagem' \| 'carregamento'; atraso?: number }) => () => void` | divide o texto em linhas (`SplitText`, tipo `lines`, máscara por linha, refazendo ao redimensionar e ao carregar a fonte) e sobe cada linha com `transform` e `opacity`. Deslocamento, duração, escalonamento e curva vêm dos tokens (`--deslocamento-revelar`, `--dur-longa`, `--atraso-escalonado`, `--curva-movimento`) pelos helpers acima. Com redução: não faz nada e devolve função vazia. Devolve a limpeza, que reverte a divisão. |
+| `revelarItens` | `() => () => void` | procura `[data-revelar-item]` no documento; os que já estão visíveis na tela no momento da marcação (primeiro `getBoundingClientRect`) recebem direto `data-revelar-estado="visivel"` e não são observados; os demais recebem `data-revelar-estado="oculto"` e são observados por um `IntersectionObserver` (`rootMargin: '0px 0px -10% 0px'`); ao entrar na tela, passa a `"visivel"` e deixa de ser observado (uma vez por elemento). A animação é CSS (ver Tokens e revelação). Assim um item que já aparece na primeira tela não some e volta. Com redução: não marca nada e devolve função vazia. A limpeza desconecta o observador e remove `data-revelar-estado`. |
 | `focoPorRolagem` | `(opcoes: { secao: HTMLElement; quantidade: number; aoMudar: (indice: number, progresso: number) => void }) => () => void` | um `ScrollTrigger` de `top top` a `bottom bottom` da seção; chama `aoMudar` a cada atualização com o índice (0 a `quantidade - 1`, `floor(progresso * quantidade)` limitado) e o progresso (0 a 1). Com redução: não cria nada. |
 | `concluirCarregamento` | `() => void` | marca `document.documentElement.dataset.carregamento = 'fim'` e dispara o evento `carregamento:fim` |
 | `carregamentoConcluido` | `() => boolean` | lê o mesmo atributo |
@@ -92,11 +98,36 @@ Regras gerais em `globals.css`:
 
 Não há função de contador em JavaScript: o contador do Carregamento é feito em CSS (§5.10), então nenhuma outra parte do site anima números.
 
+### Tokens e revelação (`src/app/globals.css`)
+
+Os tokens de movimento ficam num só lugar, o `:root`; CSS e GSAP leem o mesmo valor (o GSAP pelos helpers de `movimento.ts`). Cada token leva, na mesma linha, o comentário `/* medido */` (valor medido em campo) ou `/* estimado */` (valor escolhido por julgamento). Nenhum componente guarda número de duração ou curva próprio: ou usa o token, ou deriva dele.
+
+| Token | Valor | Origem | Uso |
+|---|---|---|---|
+| `--dur-curta` | 240ms | estimado | trocas de cor e opacidade pequenas, efeito dos links do menu |
+| `--dur-media` | 500ms | estimado | painel do menu, hover do Botao, resposta do acordeão, reveal simples do celular |
+| `--dur-longa` | 900ms | estimado | revelação de linhas e de itens, retrato do Hero, deslize da faixa de Como eu trabalho |
+| `--curva-movimento` | `cubic-bezier(0.16, 1, 0.3, 1)` | estimado | curva padrão de tudo que não é ícone nem zoom |
+| `--atraso-escalonado` | 80ms | estimado | passo entre itens (`calc(var(--i) * var(--atraso-escalonado))`, e entre linhas) |
+| `--deslocamento-revelar` | 24px | estimado | `translateY` inicial das revelações |
+| `--dur-menu-icone` | 250ms | medido | giro das linhas do ícone do menu (§4) |
+| `--curva-menu-icone` | `ease-out` | medido | idem |
+| `--dur-zoom` | 500ms | medido | zoom das imagens dos projetos (§5.3) |
+| `--curva-zoom` | `ease-out` | medido | idem |
+| `--escala-zoom` | 1.05 | medido | escala final do zoom |
+
+`--duracao-tom` e `--curva-tom` (§1) derivam de `--dur-curta` e `--curva-movimento`. No bloco `prefers-reduced-motion: reduce`, `--dur-curta`, `--dur-media`, `--dur-longa`, `--atraso-escalonado`, `--dur-menu-icone`, `--dur-zoom` e `--duracao-tom` vão a `0ms` e `--escala-zoom` volta a 1 (o zoom dos projetos, decorativo, não muda de tamanho), além da regra de `*` com duração de `0.01ms !important` (§1). As curvas não precisam de ajuste.
+
+Revelação de entrada (regras em `globals.css`, só dentro de `@media (prefers-reduced-motion: no-preference)`, para que o estado oculto nunca exista com movimento reduzido):
+- `[data-revelar-item][data-revelar-estado]`: `opacity: 0` e `translateY(var(--deslocamento-revelar))`; `[data-revelar-item='opacidade'][data-revelar-estado]` só `opacity` (sem deslocamento). `[data-revelar-estado='visivel']`: `opacity: 1`, sem transformação. Transição de `opacity` e `transform` com `--dur-longa` e `--curva-movimento`, e `transition-delay: calc(var(--i, 0) * var(--atraso-escalonado))`, com `--i` (índice do item na lista) no `style` inline do elemento. O estado oculto só existe depois que `revelarItens` marca o elemento: sem JS, ou com movimento reduzido, tudo fica visível.
+- `html[data-movimento] [data-retrato]`: `opacity: 0` com transição de `--dur-longa`/`--curva-movimento`; `html[data-movimento][data-carregamento='fim'] [data-retrato]`: `opacity: 1` (§5.1).
+- Só `transform` e `opacity` (nenhum layout shift: o elemento ocupa o lugar final desde o primeiro quadro).
+
 Sinal de fim do carregamento: o Carregamento (§5.10) sempre termina marcando `data-carregamento="fim"` em `<html>`: ao fim da animação CSS de contador e barra (0,6 s, começo da dissolução), na primeira visita; imediatamente, se já foi visto na sessão ou se há redução de movimento. A animação de entrada do título do Hero (`data-revelar="carregamento"`) chama `aguardarCarregamento()` e só então roda. O limite impede que uma falha no Carregamento deixe o título parado.
 
 Regras:
 - Toda criação de animação passa por `gsap.context()` dentro de `useEffect` (ou `useLayoutEffect` quando precisa medir antes de pintar) e devolve `ctx.revert()`.
-- Só `transform` e `opacity` (comum §7).
+- Só `transform` e `opacity` (comum §7). Exceções deliberadas: transição de cor (cabeçalho contextual, links do menu, pergunta do acordeão) e `backdrop-filter` (desfoque do fundo do menu, que aparece pela `opacity` da camada, sem animar o valor do desfoque). Nenhuma animação provoca layout shift.
 - Hooks que usam estas funções são componentes cliente (`'use client'`).
 
 ## §3 Componentes comuns
@@ -118,6 +149,12 @@ Retângulo reto (raio 0). Variantes do protótipo (componente Botão, `2:38`):
 | `className`, `aria-label` | | | |
 
 No celular, o botão compacto do cabeçalho perde o quadrado "+" (o cabeçalho passa `quadrado={false}` abaixo de `lg`, por classe).
+
+Hover e foco do principal com quadrado (só `transform`, sem mudar largura nem altura):
+- Em repouso, o rótulo fica à esquerda e o quadrado "+" à direita. O quadrado está num wrapper absoluto (`aria-hidden`, `pointer-events: none`) que cobre a área interna do botão, com o quadrado alinhado à direita; um espaçador invisível do tamanho do quadrado fica no fluxo, de modo que o botão tem sempre a mesma largura.
+- Em `:hover` e `:focus-visible` (classe `group` no botão), o wrapper anda `translateX(-100%)`, levando o quadrado ao lado esquerdo, e o rótulo anda para a direita a largura do quadrado mais o gap (`translate-x-7`: 20 px do quadrado e 8 px do gap).
+- As duas peças usam `transition: transform var(--dur-media) var(--curva-movimento)`. Com movimento reduzido o estado final aparece sem animar (a regra global do §1 zera a transição).
+- Variante secundária e botão sem quadrado: sem movimento; só a troca de cor que já existia. Props e uso nos chamadores não mudam, e o nome acessível continua sendo o texto do botão.
 
 ### `EspacoReservado` (`src/components/comum/EspacoReservado.tsx`)
 
@@ -148,19 +185,23 @@ Desenha a moldura em CSS (bordas com `--cor-linha-forte`, tela em `--cor-superfi
 
 ### Cabeçalho (`src/components/layout/Cabecalho.tsx`, cliente, prop `idioma`)
 
-- `<header data-cabecalho>` fixo e flutuante, na posição e medidas do componente do protótipo (`2:131`, desktop 1392 por 64, celular 336 por 56). Cores só por `--cab-*` (§1 e §7). Contém, nesta ordem: logo MM (link para `rotaDoIdioma(idioma, '/')`, nome acessível vindo de `navegacao.ts`); botão MENU (`aria-expanded`, `aria-controls="menu"`, `aria-haspopup="dialog"`; no celular sem ícone); alternador PT/EN; botão compacto "Vamos conversar" (EN "Let's talk").
+- `<header data-cabecalho>` fixo e flutuante, na posição e medidas do componente do protótipo (`2:131`, desktop 1392 por 64, celular 336 por 56). Cores só por `--cab-*` (§1 e §7). Contém, nesta ordem: logo MM (link para `rotaDoIdioma(idioma, '/')`, nome acessível vindo de `navegacao.ts`); botão MENU (`aria-expanded`, `aria-controls="menu"`, `aria-haspopup="dialog"`; no desktop leva, ao lado do texto, um ícone de duas linhas horizontais, decorativo e com `aria-hidden`; no celular continua sem ícone); alternador PT/EN; botão compacto "Vamos conversar" (EN "Let's talk").
 - "Vamos conversar" é `Link` para `rotaDoIdioma(idioma, '/#contato')`: na home rola ao Contato (CA-05), no caso navega à home do idioma ancorada (RF-05).
 - Alternador PT/EN: componente `AlternadorIdioma` exportado deste arquivo e reaproveitado pelo rodapé. `<nav aria-label>` com dois `Link`: cada um com `lang`, `hreflang` e `href = caminhoEquivalente(usePathname(), destino)`; o do idioma atual leva `aria-current="page"`.
 - Sem escassez fabricada: nada de contagem, prazo ou urgência (RF-06). Todos os textos vêm de `navegacao.ts`.
-- Guarda o estado `menuAberto`, o botão MENU por `ref` (para devolver o foco) e renderiza `MenuTelaCheia`.
+- Guarda o estado `menuAberto`, o botão MENU por `ref` (para devolver o foco) e renderiza `MenuTelaCheia` enquanto `menuAberto` for verdadeiro. O menu só chama `aoFechar` ao terminar a animação de saída; é então que o Cabeçalho põe `menuAberto` em falso (o que desmonta o menu) e devolve o foco ao botão MENU.
+- Durações e curvas do cabeçalho (cor, fundo, opacidade do logo e do alternador) usam só tokens: `--duracao-tom`/`--curva-tom` nas trocas de tom e `--dur-curta`/`--curva-movimento` na opacidade (§2, Tokens).
 
 ### Menu (`src/components/layout/MenuTelaCheia.tsx`, cliente)
 
-Props: `{ idioma: Idioma; aoFechar: () => void }`. Montado só enquanto aberto.
-- Painel em tela cheia, `role="dialog"`, `aria-modal="true"`, `id="menu"`, `aria-label`, tom escuro (`.tom-escuro`), acima do cabeçalho. Repete a barra superior do protótipo (logo MM, alternador PT/EN, botão "Fechar" secundário com X desenhado), o que o RF-03 corrigido descreve como parte do painel: o painel cobre o cabeçalho e o foco fica preso nele, então essa barra precisa existir dentro dele. Além dela, os itens de navegação, os contatos e o texto de disponibilidade, nenhum outro item (CA-03).
-- Itens de navegação (Início, Projetos, Sobre, Contato) em `t-display-l` com seta desenhada; cada um é `Link` para `rotaDoIdioma(idioma, '/#' + ancora)` (Início sem âncora) e fecha o painel ao ativar (CA-03). À direita (celular: abaixo): e-mail, WhatsApp, LinkedIn, GitHub (de `contatos`, texto visível = `textoVisivel`) e "Disponível para vagas e freelas" com marcador no acento, o único do painel.
-- Teclado e foco (RF-04): ao abrir, chama `pausarRolagem()` e move o foco para "Fechar"; um `keydown` no painel prende Tab e Shift+Tab nos controles do painel e fecha com Esc; o resto da página (`#conteudo`, rodapé) recebe `inert` enquanto aberto; ao fechar, `retomarRolagem()`, remove o `inert` e devolve o foco ao botão MENU (CA-04).
-- Entrada por dissolução de `opacity` (cerca de 200 ms) aplicada no quadro seguinte; saída sem animação. Com redução de movimento, sem dissolução.
+Props: `{ idioma: Idioma; aoFechar: () => void; botaoMenuRef?: RefObject<HTMLButtonElement | null> }`. Montado só enquanto aberto (e durante a saída animada, descrita no último item).
+- Estrutura: contêiner `fixed inset-0` com `role="dialog"`, `aria-modal="true"`, `id="menu"`, `aria-label`, acima do cabeçalho, com dois filhos: a camada de fundo e o painel.
+  - Camada de fundo (`aria-hidden`): cobre a janela inteira, com `backdrop-filter: blur` (classe do Tailwind) e uma película da cor da tinta a 20% (valor `/* estimado */`); clicar nela fecha o menu. O desfoque só se vê a partir de `lg`, onde o painel não cobre a tela.
+  - Painel (`.tom-escuro`): no celular, tela cheia (`h-full`); a partir de `lg`, desce do topo com a altura do próprio conteúdo (`h-auto`, limitada à janela, com rolagem interna se não couber). Repete a barra superior do protótipo (logo MM, alternador PT/EN, botão "Fechar" secundário), o que o RF-03 corrigido descreve como parte do painel: o painel cobre o cabeçalho e o foco fica preso nele, então essa barra precisa existir dentro dele. Além dela, os itens de navegação, os contatos e o texto de disponibilidade, nenhum outro item (CA-03).
+- Botão "Fechar": o ícone são duas linhas (`aria-hidden`) que, ao abrir o painel, giram até formar um X, só com `transform` e `transition: transform var(--dur-menu-icone) var(--curva-menu-icone)` (250 ms, `ease-out`, medidos). Com movimento reduzido, o X já aparece formado.
+- Itens de navegação (Início, Projetos, Sobre, Contato) em `t-display-l` com seta desenhada; cada um é `Link` para `rotaDoIdioma(idioma, '/#' + ancora)` (Início sem âncora) e fecha o painel ao ativar (CA-03). Efeito dos links: um único quadrado na cor de acento, posicionado na lista, acompanha o item sob o ponteiro ou com foco por `translateY` (nenhum quadrado por item); o texto do item troca de cor e anda um pouco em `translateX`, com `--dur-curta` e `--curva-movimento`; a seta desenhada continua. Sem item ativo, o quadrado fica oculto. Com movimento reduzido o estado final aparece sem animar. À direita (celular: abaixo): e-mail, WhatsApp, LinkedIn, GitHub (de `contatos`, texto visível = `textoVisivel`) e "Disponível para vagas e freelas" com marcador no acento (o único marcador fixo do painel; o quadrado dos links só existe sob ponteiro ou foco).
+- Teclado e foco (RF-04): ao abrir, chama `pausarRolagem()` e move o foco para "Fechar"; um `keydown` no documento (ativo enquanto o menu está montado) prende Tab e Shift+Tab nos controles do menu e fecha com Esc; o resto da página (`#conteudo`, rodapé) recebe `inert` enquanto aberto; ao desmontar, `retomarRolagem()`, remove o `inert` e devolve o foco ao botão MENU (CA-04). Ficam como antes.
+- Entrada e saída (GSAP, `--dur-media` e `--curva-movimento`, lidos pelos helpers do §2): a entrada começa ao montar, antes da pintura (`useLayoutEffect`). A camada de fundo vai de `opacity` 0 a 1 (é por isso que o desfoque aparece sem animar o valor do `blur`). O painel, a partir de `lg`, vai de `translateY` -100% a 0; no celular só de `opacity` 0 a 1. A saída é a mesma animação ao contrário e começa em `solicitarFechar`, usado por Fechar, Esc, clique no fundo e links (inclusive o logo e o alternador de idioma); uma trava (`fechandoRef`) ignora pedidos repetidos. Só no fim da saída o menu chama `aoFechar`, e o Cabeçalho o desmonta. O `Link` navega sem `preventDefault`, junto com a saída: o menu vive no layout, então a saída termina sobre a página nova. Com redução de movimento, abre e fecha sem animar e `aoFechar` é chamado de imediato.
 
 Textos de `navegacao.ts` (PT, EN): Início, Projetos, Sobre, Contato (Home, Projects, About, Contact); Fechar (Close); Menu; Vamos conversar (Let's talk); Disponível para vagas e freelas (Available for jobs and freelance work); e-mail, LinkedIn, GitHub e "WhatsApp". Nenhum texto, `aria-label`, `alt` ou `title` contém o número do WhatsApp (CA-03). O WhatsApp abre em nova aba com `rel="noopener noreferrer"`. O menu não passou por rodada no Figma depois do acréscimo do WhatsApp: segue o requisito e o estilo das linhas de contato vizinhas.
 
@@ -183,12 +224,14 @@ Convenções de todas as seções (`src/components/inicio/*.tsx`):
 
 - Tom escuro, `id="inicio"`. Título `h1` (frase do RF-07) com `data-revelar="carregamento"`, em `t-hero`, quatro linhas no desktop. Depois, na ordem do documento: linha de cargo e local; dois botões ("Entrar em contato" principal para `#contato`, "Ver projetos" secundário para `#projetos`); faixa inferior em mono com `Java · Spring Boot · React · MySQL · Python · Docker`, texto puro, sem ícones nem selos (RF-11). Sem cartão e sem legenda de crédito.
 - Retrato de Ada à direita: `next/image` com `priority`, `ImagemArquivo` de `hero.ts` (`/imagens/ada-lovelace-recorte.png`, `largura`, `altura`), contêiner colado à borda direita da área visível, a de `documentElement.clientWidth` (sem margem lateral; §1) e alinhado à base; no celular, 184 por 252 px até a faixa da stack. `alt` PT e EN com autor, data e domínio público (comum §8). `hero.ts` guarda também a procedência (URL, autor, data, licença) como dado, sem exibi-la.
-- Sem animação própria além da revelação do título.
+- Retrato (só o bloco do desktop, `hidden lg:block`, com `data-retrato`): entra por `opacity` quando `html[data-carregamento='fim']` aparece, com `--dur-longa` e `--curva-movimento` (§2, Tokens e revelação). Antes disso fica transparente, mas só se o JS já marcou `html[data-movimento]` e o movimento não está reduzido; sem JS ou com redução, o retrato está visível desde o primeiro quadro. Como o bloco já ocupa o lugar final, não há layout shift. O retrato do celular não anima.
+- Sem animação própria além da revelação do título e do fade-in do retrato.
 
 ### §5.2 Sobre (`Sobre.tsx`, `inicio/sobre.ts`)
 
 - Tom claro, `id="sobre"`, título "Sobre" (alvo do item Sobre do menu). Quatro tópicos, na ordem do RF-13, em `<ul>`: valor em `t-valor` e detalhes em `t-corpo-s` esmaecido, cada linha com filete. Textos exatos do RF-13; nada de "previsto"; nenhum número animado (RF-14 removido), então não há contador nesta seção.
 - Foto: `EspacoReservado` "Foto do Marcos: a enviar" ou `next/image` quando `foto` for `ImagemArquivo`. Desktop: foto à esquerda (360 por 480) e lista à direita; celular: foto pequena ao lado do título e tópicos em coluna.
+- Revelação na rolagem (§2, Tokens e revelação): cada `<li>` de tópico leva `data-revelar-item` e o índice em `--i` (`translateY` e `opacity`, escalonados por `--atraso-escalonado`); a imagem da foto leva `data-revelar-item="opacidade"` (só `opacity`). O título segue com `data-revelar`. A seção continua componente de servidor.
 
 ### §5.3 Projetos (`Projetos.tsx`, `useProjetoEmFoco.ts`, `inicio/projetos.ts`)
 
@@ -198,21 +241,28 @@ Convenções de todas as seções (`src/components/inicio/*.tsx`):
 - O print inteiro é um `Link` para `rotaDoIdioma(idioma, '/projetos/<slug>/')` e há também o link visível "Ver caso" (RF-21). Nome acessível do link do print: com imagem de arquivo, `aria-label` "Ver caso: <nome>"; quando o conteúdo é espaço reservado, sem `aria-label`: o nome vem do conteúdo e é o texto visível do espaço reservado seguido de um trecho só para leitor de tela (`sr-only`), no formato `<rótulo visível>. Ver caso: <nome>` (ex.: "Print da página inicial do Inventário Patrimonial: a enviar. Ver caso: Inventário Patrimonial"). Assim o nome sempre contém o texto visível (critério 2.5.3). Motivo: `aria-label` sozinho esconderia o texto visível do nome; alternativa descartada: ocultar o texto do espaço reservado dentro do link, que o tiraria da vista de quem o lê na tela. A moldura de notebook do print leva `data-print-alvo` (§8).
 - `useProjetoEmFoco(quantidade: number): { emFoco: number; registrar: (i: number) => (el: HTMLElement | null) => void }`: `IntersectionObserver` com `rootMargin: '-50% 0px -50% 0px'` sobre os três blocos; o que cruza o meio da janela é o em foco. O índice marca o item com `aria-current="true"` e o marcador no acento (único marcador no acento do bloco); os demais, em `text-esmaecida`. Com redução de movimento o marcador troca sem transição.
 - Clique no print ou em "Ver caso": só em clique primário sem tecla modificadora, chama `guardarRetangulo(slug, molduraDoPrint)` (§8) e deixa a navegação seguir; nunca chama `preventDefault` e não impede Enter.
+- Índice que rola: os itens do índice lateral (desktop) são `<button type="button">` (nome acessível: nome do projeto) e os botões do índice compacto do celular, que antes não tinham ação, fazem o mesmo: ao ativar, chamam `rolarAte(bloco)` de `useMovimento()` (§2) com o bloco do projeto correspondente (os mesmos elementos que `registrar` já guarda). O `aria-current` e o marcador continuam vindo de `useProjetoEmFoco`. Com movimento reduzido ou sem Lenis, a rolagem é imediata. Dentro de cada `<button>` só há conteúdo de fraseado: os textos do item são `<span>` (com `display: block` quando preciso), nunca `<p>` ou `<div>`.
+- Zoom no hover: a imagem do print (o `img`, não a moldura) faz `transform: scale(var(--escala-zoom))` em `:hover` e `:focus-visible` do link do print, com `transition: transform var(--dur-zoom) var(--curva-zoom)` (500 ms, `ease-out`, 1,05, medidos). A moldura, que recorta com `overflow: hidden` na tela, não muda de tamanho: `data-print-alvo` e o retângulo que `guardarRetangulo` lê (§8) são os da moldura, nunca escalados, e o zoom não gera layout shift. Com movimento reduzido, `--escala-zoom` volta a 1 (§2), então a imagem não muda de tamanho no hover.
 - Secundários: lista de exatamente dois itens (Otimização Windows e API de tarefas), cada um com uma frase e link só para o GitHub (`https://github.com/MarcosMilezarek/otimizacao-windows` e `.../to-do-list`), em nova aba. Nenhum link para demo nem para o repositório do Patrimonial (CA-23).
 
 ### §5.4 Como eu trabalho (`ComoTrabalho.tsx`, `useEtapaEmFoco.ts`, `inicio/como-trabalho.ts`)
 
-- Tom claro, `id="como-trabalho"`, cliente. Lista ordenada `<ol>` das quatro etapas (números e títulos exatos do RF-24). Cada `<li>` contém o texto da etapa e um `<figure>` com a ilustração dela (`IlustracaoEtapa`, §9, que já traz a legenda). Não há `img` na seção.
-- Um só DOM para todos os modos; a apresentação muda por atributos:
-  - base (sem JavaScript, ou redução de movimento): as quatro etapas em tinta cheia, cada ilustração visível sob a sua etapa, trilho preenchido, marcadores cheios. É também o HTML estático.
-  - `data-animado="sim"` na raiz (posto pelo hook depois de montar, apenas sem redução): o contêiner interno fica `sticky` com altura de `100svh` dentro de uma seção com altura de `4 * 100svh`; a lista fica à esquerda e as ilustrações se sobrepõem na coluna da direita (celular: abaixo da lista, área de 330 px de altura), só a da etapa em foco visível (`opacity` 1; as outras `opacity: 0`). As ilustrações fora de foco são escondidas apenas por `opacity`: sem `visibility: hidden`, sem `display: none` e sem `aria-hidden`, de modo que permanecem na árvore de acessibilidade e a descrição de cada uma (inclusive a do diagrama de arquitetura do TeamUp, RF-26) é alcançável por leitor de tela sem rolar a seção presa. Motivo: o cursor virtual não rola a seção; alternativa descartada: repetir a descrição em texto dentro do `<li>`, que duplicaria o conteúdo. As ilustrações sobrepostas não recebem foco nem clique (`pointer-events: none` nas fora de foco; não há controle dentro delas).
-- `useEtapaEmFoco(quantidade: number): { secaoRef: RefObject<HTMLElement | null>; emFoco: number; animado: boolean }`: usa `focoPorRolagem` do §2, guarda `emFoco` em estado (poucas atualizações), grava `--trilho` (0 a 1, `(progresso * quantidade - 0.5) / (quantidade - 1)` limitado) na raiz com `style.setProperty` (sem render) e devolve `animado = !movimentoReduzido()` depois de montar.
-- Etapa em foco: `aria-current="step"` e `data-foco="sim"` no `<li>`; número, título e marcador quadrado de 10 px em `--cor-tinta` cheios; as outras em `--cor-tinta-esmaecida` com marcador vazado (borda 1 px). Trilho: fio vertical de 1 px em `--cor-linha-forte` ligando os marcadores, mais uma camada de 2 px em `--cor-tinta` com `transform: scaleY(var(--trilho))` e `transform-origin: top`. Transições de `opacity` e `color` com `--duracao-tom`.
-- Com redução de movimento: nenhum hook cria `ScrollTrigger`, `--trilho` fica 1, nenhuma transição, e as quatro ilustrações ficam visíveis, cada uma sob a sua etapa (CA-25, CA-90). No modo animado, só a ilustração da etapa em foco está visível e as quatro existem no documento com descrição acessível.
+- Tom claro, `id="como-trabalho"`, cliente. Título `h2` com `data-revelar`; lista ordenada `<ol>` das quatro etapas (números e títulos exatos do RF-24, de `como-trabalho.ts`). Cada `<li data-etapa>` tem um marcador quadrado, o número (`rotulo`) e o título em `h3` (`t-titulo-l`). Não há `img` na seção: o visual de cada etapa é um painel decorativo desenhado em CSS (`PainelDaEtapa`, com `aria-hidden`), e o sentido da etapa está só no texto dela.
+- Arquivos: `ComoTrabalho.tsx` (estrutura), `useEtapaEmFoco.ts` (foco por rolagem), `ComoTrabalho.module.css` (quadro, faixa, painel, placa e as variantes por etapa) e `ProcessVisuals.tsx` com `ProcessVisuals.module.css` (os quatro desenhos: `RequirementsVisual`, `ModelingVisual`, `BuildCiVisual`, `DeployVisual`, cada um com a prop `size`, um comprimento CSS). `ProcessVisuals.module.css` guarda só os estilos dos desenhos; moldura, painel e placa ficam em `ComoTrabalho.module.css`, e a borda do frame do desenho some dentro da placa por seletor (`.placa > div`), sem tocar no TSX dos desenhos. Cada `PainelDaEtapa` passa `size="clamp(8rem, 26vw, 16rem)"`, de modo que o desenho ocupa cerca de 60% do quadro (o valor é estimado). A cor de acento chega aos desenhos por `--accent: var(--cor-acento)` no `.painel`.
+- Um só conjunto de etapas para todos os modos; muda onde o painel aparece. Há dois modos, escolhidos por `fixo = telaPermiteFixar && !movimentoReduzido`, com `telaPermiteFixar` = `(min-width: 48rem) and (min-height: 38rem)` (lida por `useSyncExternalStore`; no servidor, falso):
+  - fluxo (HTML estático e sem JavaScript, celular, janela baixa, redução de movimento): seção com `py-24 lg:py-32` e coluna estreita; cada `<li>` mostra o seu painel logo abaixo do título (`data-visual-em-fluxo`). Sem pinning.
+  - fixo (a partir de 768 px de largura e 38 rem de altura, sem redução): a seção tem altura `320svh` e o contêiner interno fica `sticky` (`top-20`, altura `100svh - 5rem`), em duas colunas: a lista à esquerda e o quadro à direita. Não há `overflow` diferente de `visible` ou `clip` em ancestral do `sticky`.
+- Quadro e faixa (modo fixo; `ComoTrabalho.module.css`): `[data-quadro-etapas]` (`.quadro`, `aria-hidden`, proporção 4/5, `overflow: hidden`, borda de 1 px) é a máscara; dentro dele, `[data-faixa-etapas]` (`.faixa`) empilha os quatro painéis, cada um com 100% da altura do quadro. A faixa se desloca por `transform: translateY(calc(-100% * var(--etapa, 0)))`, com `--etapa` (0 a 3) no `style` da faixa, e `transition: transform var(--dur-longa) var(--curva-movimento)` aplicada só quando a faixa tem `data-animar`. Motivo: transição CSS em vez de `gsap.quickTo`, porque o deslize é só um destino por etapa (CSS basta, usa os tokens e não precisa de timeline); alternativa descartada: `quickTo` sobre o progresso contínuo. Altura do quadro não muda, então nenhuma troca de etapa causa layout shift.
+- `useEtapaEmFoco(quantidade: number): { secaoRef: RefObject<HTMLElement | null>; emFoco: number | null; fixo: boolean }`:
+  - fixo: usa `focoPorRolagem` (§2) e, a cada mudança de índice, grava `--etapa` na faixa com `style.setProperty` (sem render) e guarda `emFoco` em estado (poucas atualizações). Na primeira posição, `data-animar` só é posto no quadro seguinte, para a faixa chegar à etapa inicial sem animar a entrada.
+  - fluxo, sem redução: para cada etapa, um reveal simples do painel (`translateY` de `--deslocamento-revelar` e `opacity` de 0,75 a 1, `--dur-media`, `--curva-movimento`, uma vez, quando a etapa chega a 85% da janela), e um `ScrollTrigger` por etapa que marca `emFoco` quando a etapa passa de 60% da janela. Valores de duração, curva e deslocamento vêm dos helpers do §2.
+  - redução de movimento: nenhum `ScrollTrigger` é criado, `emFoco` é `null` e a seção está no modo fluxo.
+- Etapa em foco: `aria-current="step"` no `<li>`; número e título em `--cor-tinta` e marcador quadrado de 8 px cheio na cor de acento; as outras em `text-esmaecida` com marcador transparente. No modo fixo, o texto da etapa em foco se desloca 1 rem à direita (`translate`). Transição de `color` e `translate` com `--duracao-tom` e `--curva-tom`, só com movimento permitido. Sem `emFoco` (redução ou antes do primeiro cálculo), todas as etapas em tinta cheia e sem marcador preenchido.
+- Com redução de movimento: sem `ScrollTrigger`, sem transição e sem fixar; as quatro etapas em fluxo, cada painel visível sob a sua etapa.
 
 ### §5.5 O que vem em cada sistema (`OQueVem.tsx`, `inicio/o-que-vem.ts`)
 
-Tom escuro, `id="o-que-vem"`, servidor. Grade 3 por 2 a partir de `lg`, 2 colunas em `md`, 1 coluna no celular; seis itens (testes, CI, migrações versionadas, segurança, deploy próprio, documentação), cada um com filete no topo, rótulo `rotulo` e uma frase em `t-corpo-l`. Título: PT "O que vem em cada sistema", EN "What every system ships with". Textos fixados aqui (as frases não levam ponto final; só tecnologias do RF-27, CA-28):
+Tom escuro, `id="o-que-vem"`, servidor. Grade 3 por 2 a partir de `lg`, 2 colunas em `md`, 1 coluna no celular; seis itens (testes, CI, migrações versionadas, segurança, deploy próprio, documentação), cada um com filete no topo, rótulo `rotulo` e uma frase em `t-corpo-l`. Os itens da grade levam `data-revelar-item` e o índice em `--i` no `style` (revelação escalonada, §2). Título: PT "O que vem em cada sistema", EN "What every system ships with". Textos fixados aqui (as frases não levam ponto final; só tecnologias do RF-27, CA-28):
 
 | Rótulo PT | Frase PT | Rótulo EN | Frase EN |
 |---|---|---|---|
@@ -229,7 +279,7 @@ Tom escuro, `id="o-que-vem"`, servidor. Grade 3 por 2 a partir de `lg`, 2 coluna
 
 ### §5.6 Trajetória (`Trajetoria.tsx`, `inicio/trajetoria.ts`)
 
-Tom claro, `id="trajetoria"`, servidor. Dois grupos, cada um com título `h3` e `<ol>` própria, na ordem do RF-29: "Experiência profissional" (Técnico em Informática, Creral, jun/2024 a atual; Monitor de Informática, Instituto Mix, jun/2023 a jan/2024) e "Formação" (Análise e Desenvolvimento de Sistemas, IFRS Erechim, jan/2024 a dez/2026 (concluída); Técnico em Informática, IFRS, 2021 a 2023). Cada entrada: período em mono, cargo ou curso em `t-titulo-l`, instituição em `text-esmaecida`, marcador quadrado de 10 px (cheio na entrada atual, vazado nas demais) sobre um fio de 1 px por grupo. "atual" (EN "present") e "concluída" (EN "completed") aparecem no texto do período (RF-30). Nenhuma entrada usa "previsto". O frame do protótipo mostra a Trajetória em uma lista só; o agrupamento em dois vem do requisito, com o mesmo estilo de linha do tempo repetido em cada grupo.
+Tom claro, `id="trajetoria"`, servidor. Dois grupos, cada um com título `h3` e `<ol>` própria, na ordem do RF-29: "Experiência profissional" (Técnico em Informática, Creral, jun/2024 a atual; Monitor de Informática, Instituto Mix, jun/2023 a jan/2024) e "Formação" (Análise e Desenvolvimento de Sistemas, IFRS Erechim, jan/2024 a dez/2026 (concluída); Técnico em Informática, IFRS, 2021 a 2023). Cada entrada: período em mono, cargo ou curso em `t-titulo-l`, instituição em `text-esmaecida`, marcador quadrado de 10 px (cheio na entrada atual, vazado nas demais) sobre um fio de 1 px por grupo. Cada entrada (`<li>`) leva `data-revelar-item` e o índice em `--i` no `style` (revelação escalonada, §2). "atual" (EN "present") e "concluída" (EN "completed") aparecem no texto do período (RF-30). Nenhuma entrada usa "previsto". O frame do protótipo mostra a Trajetória em uma lista só; o agrupamento em dois vem do requisito, com o mesmo estilo de linha do tempo repetido em cada grupo.
 
 ### §5.7 Contato (`Contato.tsx`, `inicio/contato.ts`)
 
@@ -262,8 +312,10 @@ Carregamento (antes de tudo), Cabecalho (antes do `main`) e Rodape (depois, tom 
 
 Tom escuro, `id="perguntas"`, cliente. Título "Perguntas" (EN "Questions") à esquerda e a sanfona à direita no desktop. Cinco itens, textos exatos do RF-33 (resposta de trabalho remoto idêntica ao requisito), todos fechados no início (RF-32).
 - Cada item: `<h3>` contendo um `<button type="button" aria-expanded aria-controls="resp-N" id="perg-N">`; a resposta é `<div id="resp-N" role="region" aria-labelledby="perg-N">`. Enter e Espaço funcionam por serem `button` nativo.
-- Ícone de mais e menos desenhado em SVG: duas barras, a vertical com `transform: scaleY(0)` ao abrir.
-- Abrir e fechar: técnica de linhas de grade (`grid-template-rows: 0fr` para `1fr`) com transição de `--duracao-tom`, e conteúdo fechado com `inert` e `visibility: hidden` para sair da leitura e do foco. Sem JavaScript o texto está no HTML (RF-46). Com redução de movimento: sem transição, troca direta.
+- Ícone de mais e menos desenhado em SVG: duas barras, a vertical com `transform: scaleY(0)` ao abrir, com transição de `--duracao-tom` e `--curva-tom`.
+- Abrir e fechar sem animar altura: a altura da linha muda de uma vez, sem `grid-template-rows` nem `transition-all` (nenhuma linha se sobrepõe a outra durante a troca). Fechada, a resposta não é renderizada na tela (`hidden`, que a tira também da leitura e do foco); sem JavaScript o texto está no HTML (RF-46). Aberta, só a resposta anima: entra com `opacity` (de 0 a 1) e `translateY` (de `--deslocamento-revelar` a 0), com `--dur-media` e `--curva-movimento`, pelo estado inicial `starting:` do CSS (a transição roda quando o elemento passa a ser exibido). Com redução de movimento: sem transição, estado final direto.
+- Espaçamento: o `pb-7` da resposta fica dentro do próprio bloco da resposta (que só existe aberto), e não no invólucro, para não vazar altura no estado fechado.
+- Pergunta fechada em `text-esmaecida`; ganha contraste (`text-tinta`) em hover e foco do botão e fica em `text-tinta` quando aberta, com transição de cor de `--dur-curta` e `--curva-movimento` (cor é exceção da regra de só `transform` e `opacity`, §2).
 - Marcador no acento só no item aberto (o único da seção). Cada item abre e fecha independentemente.
 
 ### §5.10 Carregamento (`layout/Carregamento.tsx`, `conteudo/carregamento.ts`)
@@ -352,9 +404,8 @@ Componentes:
 | Componente | Arquivo | Props | Devolve |
 |---|---|---|---|
 | `DiagramaArquiteturaTeamUp` | `components/diagramas/DiagramaArquiteturaTeamUp.tsx` | `{ idioma: Idioma; className?: string }` | `<figure>` com o SVG e `<figcaption>` "Arquitetura do TeamUp" |
-| `IlustracaoEtapa` | `components/diagramas/IlustracoesEtapas.tsx` | `{ etapa: 1 \| 2 \| 3 \| 4; idioma: Idioma; className?: string }` | `<figure>` com o SVG e a legenda da etapa; a etapa 2 devolve `DiagramaArquiteturaTeamUp` |
 
-Conteúdo (`conteudo/diagramas/arquitetura-teamup.ts` e `etapas.ts`): por diagrama, `titulo`, `legenda`, `descricao` (PT e EN, mais de 30 caracteres, citando componentes e relações) e os rótulos internos, em duas versões, `desktop` e `celular` (o celular encurta rótulos e, na sequência, junta GitHub e GitHub Actions em três participantes).
+Conteúdo (`conteudo/diagramas/arquitetura-teamup.ts`): por diagrama, `titulo`, `legenda`, `descricao` (PT e EN, mais de 30 caracteres, citando componentes e relações) e os rótulos internos, em duas versões, `desktop` e `celular` (o celular encurta rótulos e, na sequência, junta GitHub e GitHub Actions em três participantes).
 
 Contrato de desenho:
 - `<svg role="img" aria-labelledby="<id>-t <id>-d">` com `<title id>` e `<desc id>` (ids por `useId()`); título e descrição de `conteudo/` (CA-26, CA-90).
@@ -362,7 +413,7 @@ Contrato de desenho:
 - Cores só por variáveis do tema, para funcionar nos dois tons: caixas com `fill: var(--cor-superficie)` e `stroke: var(--cor-linha-forte)`, painel com `stroke: var(--cor-linha)`, relações e setas em `var(--cor-tinta-esmaecida)` (setas de mensagem em `currentColor`), caixa principal com traço de 2 px em `currentColor`. Nenhum acento (verde sobre claro dá 2,6:1) e nenhuma cor fixa.
 - Texto do SVG: Geist Medium 14/18 (celular 12/16, caixas pequenas 11/14) para nomes e Geist Mono 11/14 para subtítulos de caixa, rótulos de seta e atores; título do diagrama em `rotulo-s`.
 - Cada diagrama mostra os elementos nomeados em "Textos dos diagramas": casos de uso (atores Candidato, RH e Sistema de IA, casos e a relação include da triagem); arquitetura (portal do candidato e painel do RH em React, API em Java 21 e Spring Boot, banco MySQL, armazenamento de arquivos, serviço de IA via OpenRouter, serviço de notificação em tempo real, HTTPS); sequência (desenvolvedor, GitHub, GitHub Actions, testes JUnit 5, Mockito e MockMvc, mensagens e retorno do status); implantação (navegador, VPS própria com Linux, Nginx servindo o front-end React e repassando `/api`, API REST em Java 21 e Spring Boot, repositório que atualiza a VPS por `git pull`). A implantação não cita Docker (o TeamUp não o usa), nem serviço de sistema, nem banco local sem acesso externo: o repositório público não sustenta esses dois detalhes, e só se mostra o que o RF-57 e a documentação pública do TeamUp sustentam (Nginx e `git pull`). O componente `49:1621` do Figma ainda pode mostrar a caixa do MySQL e o rótulo de serviço de sistema: vale este texto.
-- Usos: etapas de Como eu trabalho (§5.4, onde a figura da etapa 2 é o diagrama de arquitetura) e seção Arquitetura do caso TeamUp (§6, `diagrama: 'arquitetura-teamup'`). A seção Arquitetura do caso não teve rodada no Figma (o frame ainda mostra um espaço reservado): vale o requisito, com o desenho e os textos do mesmo diagrama da Biblioteca.
+- Uso: seção Arquitetura do caso TeamUp (§6, `diagrama: 'arquitetura-teamup'`). Como eu trabalho (§5.4) não usa estes diagramas: desenha os painéis com `ProcessVisuals`. A seção Arquitetura do caso não teve rodada no Figma (o frame ainda mostra um espaço reservado): vale o requisito, com o desenho e os textos do mesmo diagrama da Biblioteca.
 
 ### Textos dos diagramas
 

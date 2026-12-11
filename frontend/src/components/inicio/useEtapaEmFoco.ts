@@ -3,7 +3,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
-import { focoPorRolagem, registrarPlugins, useMovimentoReduzido } from '@/lib/movimento';
+import {
+  curvaToken,
+  duracaoToken,
+  focoPorRolagem,
+  numeroToken,
+  registrarPlugins,
+  useMovimentoReduzido,
+} from '@/lib/movimento';
 
 const TELA_PARA_FIXAR = '(min-width: 48rem) and (min-height: 38rem)';
 
@@ -32,14 +39,11 @@ export function useEtapaEmFoco(quantidade: number) {
 
     const faixa = secao.querySelector<HTMLElement>('[data-faixa-etapas]');
     let limparFoco: (() => void) | undefined;
+    let frameFaixa = 0;
 
     const contexto = gsap.context(() => {
       if (faixa) {
         let etapaAtual = -1;
-        const deslizar = gsap.quickTo(faixa, 'yPercent', {
-          duration: 0.62,
-          ease: 'power3.inOut',
-        });
 
         limparFoco = focoPorRolagem({
           secao,
@@ -47,11 +51,10 @@ export function useEtapaEmFoco(quantidade: number) {
           aoMudar: (indice) => {
             if (indice === etapaAtual) return;
 
-            const destino = -100 * indice;
+            faixa.style.setProperty('--etapa', String(indice));
             if (etapaAtual === -1) {
-              gsap.set(faixa, { yPercent: destino });
-            } else {
-              deslizar(destino);
+              // Habilita a transição só depois da posição inicial, sem animar a entrada.
+              frameFaixa = requestAnimationFrame(() => faixa.setAttribute('data-animar', ''));
             }
 
             etapaAtual = indice;
@@ -61,16 +64,20 @@ export function useEtapaEmFoco(quantidade: number) {
         return;
       }
 
+      const duracao = duracaoToken('--dur-media');
+      const curva = curvaToken('--curva-movimento');
+      const deslocamento = numeroToken('--deslocamento-revelar');
+
       const etapas = gsap.utils.toArray<HTMLElement>('[data-etapa]', secao);
       etapas.forEach((etapa, indice) => {
         const visual = etapa.querySelector<HTMLElement>('[data-visual-em-fluxo]');
         if (!visual) return;
 
-        gsap.fromTo(visual, { y: 14, opacity: 0.75 }, {
+        gsap.fromTo(visual, { y: deslocamento, opacity: 0.75 }, {
           y: 0,
           opacity: 1,
-          duration: 0.45,
-          ease: 'power2.out',
+          duration: duracao,
+          ease: curva,
           clearProps: 'transform,opacity',
           scrollTrigger: { trigger: etapa, start: 'top 85%', once: true },
         });
@@ -88,6 +95,7 @@ export function useEtapaEmFoco(quantidade: number) {
     const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(frameFaixa);
       limparFoco?.();
       contexto.revert();
     };

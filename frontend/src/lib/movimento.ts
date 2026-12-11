@@ -4,14 +4,44 @@ import { useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import SplitText from 'gsap/SplitText';
+import CustomEase from 'gsap/CustomEase';
 
 let pluginsRegistrados = false;
 
 export function registrarPlugins(): void {
   if (pluginsRegistrados) return;
 
-  gsap.registerPlugin(ScrollTrigger, SplitText);
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
   pluginsRegistrados = true;
+}
+
+function lerToken(nome: string): string {
+  if (typeof document === 'undefined') return '';
+  return getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+}
+
+// Duração do token em segundos (aceita "240ms" ou "0.24s").
+export function duracaoToken(nome: string): number {
+  const valor = lerToken(nome);
+  const numero = parseFloat(valor);
+  if (Number.isNaN(numero)) return 0;
+  return valor.endsWith('ms') ? numero / 1000 : numero;
+}
+
+export function numeroToken(nome: string): number {
+  const numero = parseFloat(lerToken(nome));
+  return Number.isNaN(numero) ? 0 : numero;
+}
+
+// Curva do token como easing do GSAP: cubic-bezier vira CustomEase; palavras-chave CSS passam direto.
+export function curvaToken(nome: string): string {
+  registrarPlugins();
+  const valor = lerToken(nome);
+  const bezier = valor.match(/^cubic-bezier\((.+)\)$/);
+  if (!bezier) return valor || 'none';
+  const id = `token${nome}`;
+  if (!gsap.parseEase(id)) CustomEase.create(id, bezier[1]);
+  return id;
 }
 
 export function movimentoReduzido(): boolean {
@@ -51,7 +81,12 @@ export function revelarPorLinha(
       line.style.overflow = 'hidden';
     });
 
-    gsap.set(lines, { y: 24, opacity: 0 });
+    const deslocamento = numeroToken('--deslocamento-revelar');
+    const duracao = duracaoToken('--dur-longa');
+    const escalonado = duracaoToken('--atraso-escalonado');
+    const curva = curvaToken('--curva-movimento');
+
+    gsap.set(lines, { y: deslocamento, opacity: 0 });
 
     const gatilho = opcoes?.gatilho || 'rolagem';
     const atraso = opcoes?.atraso ?? 0;
@@ -62,9 +97,9 @@ export function revelarPorLinha(
           gsap.to(line, {
             y: 0,
             opacity: 1,
-            duration: 0.9,
-            delay: i * 0.08 + atraso,
-            ease: 'expo.out',
+            duration: duracao,
+            delay: i * escalonado + atraso,
+            ease: curva,
           });
         });
       };
@@ -81,9 +116,9 @@ export function revelarPorLinha(
             gsap.to(line, {
               y: 0,
               opacity: 1,
-              duration: 0.9,
-              delay: i * 0.08 + atraso,
-              ease: 'expo.out',
+              duration: duracao,
+              delay: i * escalonado + atraso,
+              ease: curva,
             });
           },
         });
@@ -93,6 +128,41 @@ export function revelarPorLinha(
 
   return () => {
     ctx.revert();
+  };
+}
+
+// Revela por rolagem os elementos [data-revelar-item], uma vez cada. O estado inicial oculto
+// só existe depois que o JS marca o elemento (sem JS ou com movimento reduzido, tudo visível).
+export function revelarItens(): () => void {
+  if (movimentoReduzido()) return () => {};
+
+  const itens = Array.from(document.querySelectorAll<HTMLElement>('[data-revelar-item]'));
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      entradas.forEach((entrada) => {
+        if (!entrada.isIntersecting) return;
+        (entrada.target as HTMLElement).dataset.revelarEstado = 'visivel';
+        observador.unobserve(entrada.target);
+      });
+    },
+    { rootMargin: '0px 0px -10% 0px' }
+  );
+
+  itens.forEach((item) => {
+    const caixa = item.getBoundingClientRect();
+    if (caixa.top < window.innerHeight && caixa.bottom > 0) {
+      item.dataset.revelarEstado = 'visivel';
+      return;
+    }
+    item.dataset.revelarEstado = 'oculto';
+    observador.observe(item);
+  });
+
+  return () => {
+    observador.disconnect();
+    itens.forEach((item) => {
+      delete item.dataset.revelarEstado;
+    });
   };
 }
 

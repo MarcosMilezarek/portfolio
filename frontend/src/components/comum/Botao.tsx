@@ -59,13 +59,35 @@ export function Botao({
       ? "bg-acento text-sobre-acento"
       : "border border-tinta text-tinta bg-transparent";
 
-  const combinedClassName = `${baseClasses} ${heightClass} ${paddingClass} ${variantClasses} ${className}`;
+  const trocaDeLado = quadrado && variante === "principal";
+  const trocaClasses = trocaDeLado ? "group relative" : "";
+
+  const combinedClassName = `${baseClasses} ${trocaClasses} ${heightClass} ${paddingClass} ${variantClasses} ${className}`;
+
+  const conteudo = trocaDeLado ? (
+    <>
+      <span className="[transition:transform_var(--dur-media)_var(--curva-movimento)] group-hover:translate-x-7 group-focus-visible:translate-x-7">
+        {children}
+      </span>
+      <span aria-hidden="true" className="w-5 h-5" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-6 right-6 flex items-center justify-end [transition:transform_var(--dur-media)_var(--curva-movimento)] group-hover:-translate-x-[calc(100%-1.25rem)] group-focus-visible:-translate-x-[calc(100%-1.25rem)]"
+      >
+        <QuadradoSvg />
+      </span>
+    </>
+  ) : (
+    <>
+      {children}
+      {quadrado && <QuadradoSvg />}
+    </>
+  );
 
   if (isInternal) {
     return (
       <Link href={href} className={combinedClassName} aria-label={ariaLabel}>
-        {children}
-        {quadrado && <QuadradoSvg />}
+        {conteudo}
       </Link>
     );
   }
@@ -80,8 +102,7 @@ export function Botao({
         download={download}
         aria-label={ariaLabel}
       >
-        {children}
-        {quadrado && <QuadradoSvg />}
+        {conteudo}
       </a>
     );
   }
@@ -93,8 +114,7 @@ export function Botao({
       className={combinedClassName}
       aria-label={ariaLabel}
     >
-      {children}
-      {quadrado && <QuadradoSvg />}
+      {conteudo}
     </button>
   );
 }
