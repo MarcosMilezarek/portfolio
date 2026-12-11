@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useMovimentoReduzido } from "@/lib/movimento";
 
 export function useProjetoEmFoco(quantidade: number): {
   emFoco: number;
@@ -8,13 +7,8 @@ export function useProjetoEmFoco(quantidade: number): {
   const [emFoco, setEmFoco] = useState(0);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const elementosRef = useRef<(HTMLElement | null)[]>(new Array(quantidade));
-  const movimentoReduzido = useMovimentoReduzido();
 
   useEffect(() => {
-    if (movimentoReduzido) {
-      return;
-    }
-
     const handleIntersection = (entries: IntersectionObserverEntry[]) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -47,7 +41,7 @@ export function useProjetoEmFoco(quantidade: number): {
       observerRef.current?.disconnect();
       observerRef.current = null;
     };
-  }, [movimentoReduzido]);
+  }, []);
 
   const registrar = (i: number) => (el: HTMLElement | null) => {
     elementosRef.current[i] = el;
