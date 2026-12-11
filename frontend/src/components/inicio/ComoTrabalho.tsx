@@ -51,11 +51,11 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
         {/* Único DOM com layout responsivo */}
         <div className={animado ? 'flex flex-col lg:flex-row lg:gap-32 h-full' : 'flex-col lg:flex-row lg:gap-32'}>
           {/* Lista de etapas */}
-          <div className={animado ? 'w-full lg:w-[720px] lg:flex-shrink-0' : 'w-full max-w-2xl lg:max-w-none lg:w-[720px]'}>
+          <div className={animado ? 'w-full lg:w-[min(720px,calc(54%_-_6rem))] lg:flex-shrink-0' : 'w-full max-w-2xl lg:max-w-none lg:w-[720px]'}>
             <h2
               id="titulo-como-trabalho"
               data-revelar
-              className="t-display-m mb-10 text-tinta"
+              className="t-display-m mb-4 lg:mb-10 text-tinta"
             >
               {titulo}
             </h2>
@@ -67,7 +67,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                 return (
                   <li
                     key={index}
-                    className={`border-t border-linha ${animado ? 'lg:py-9 py-6' : 'py-6 lg:py-9'} relative ${
+                    className={`border-t border-linha ${animado ? 'lg:py-9 py-3' : 'py-6 lg:py-9'} relative ${
                       index === comoTrabalho.etapas.length - 1
                         ? 'border-b'
                         : ''
@@ -76,7 +76,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                     data-foco={isFocused ? 'sim' : undefined}
                   >
                     {/* Trilho container */}
-                    <div className={`absolute left-[4.5px] flex flex-col items-center pointer-events-none ${animado ? 'lg:top-[36px] top-[24px]' : 'top-[24px] lg:top-[36px]'}`}>
+                    <div className={`absolute left-[4.5px] flex flex-col items-center pointer-events-none ${animado ? 'lg:top-[36px] top-[12px]' : 'top-[24px] lg:top-[36px]'}`}>
                       {/* Marcador */}
                       <div
                         className={`relative w-[10px] h-[10px] flex-shrink-0 ${
@@ -143,7 +143,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
           </div>
 
           {/* Ilustrações */}
-          <div className={animado ? 'relative w-full h-[330px] lg:h-full lg:absolute lg:right-16 lg:top-0 lg:w-[560px] pointer-events-none' : 'w-full mt-8 space-y-8 max-w-2xl'}>
+          <div className={animado ? 'relative shrink-0 w-full h-[330px] lg:h-full lg:absolute lg:right-16 lg:top-0 lg:w-[min(560px,46%)] pointer-events-none' : 'w-full mt-8 space-y-8 max-w-2xl'}>
             {comoTrabalho.etapas.map((etapa, index) => {
               const isFocused = emFoco === index;
 
@@ -165,7 +165,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                   <IlustracaoEtapa
                     etapa={(index + 1) as 1 | 2 | 3 | 4}
                     idioma={idioma}
-                    className={animado ? 'w-auto h-full max-w-[560px] lg:max-w-[560px] lg:h-auto' : 'w-[320px] h-auto'}
+                    className={animado ? 'w-auto h-full max-w-[320px] lg:max-w-[560px] lg:h-auto' : 'w-[320px] h-auto'}
                   />
                 </div>
               );

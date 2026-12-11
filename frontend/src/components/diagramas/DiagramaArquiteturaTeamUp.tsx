@@ -13,6 +13,11 @@ interface DiagramaArquiteturaTeamUpProps {
 const fontMonoStyle = { fontFamily: "var(--font-mono), monospace" };
 const fontSansStyle = { fontFamily: "var(--font-sans), sans-serif" };
 
+function quebrar(texto: string, separador: string): [string, string] {
+  const i = texto.lastIndexOf(separador);
+  return [texto.slice(0, i), texto.slice(i + separador.length)];
+}
+
 function SvgDesktop({
   tituloId,
   descricaoId,
@@ -76,12 +81,16 @@ function SvgDesktop({
 
       {/* Portal do Candidato */}
       <rect x={23} y={169} width={140} height={72} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-      <text x={93} y={199} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
-        {traduzir(rotulos.portalCandidato, idioma)}
+      <text x={93} y={193} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+        {quebrar(traduzir(rotulos.portalCandidato, idioma), " ").map((linha, i) => (
+          <tspan key={linha} x={93} dy={i === 0 ? 0 : 16}>
+            {linha}
+          </tspan>
+        ))}
       </text>
       <text
         x={93}
-        y={219}
+        y={229}
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
@@ -130,7 +139,11 @@ function SvgDesktop({
         fill={corTintaEsmaecida}
         style={fontMonoStyle}
       >
-        {rotulos.tecSpringBoot}
+        {quebrar(rotulos.tecSpringBoot, " · ").map((linha, i) => (
+          <tspan key={linha} x={283} dy={i === 0 ? 0 : 14}>
+            {linha}
+          </tspan>
+        ))}
       </text>
 
       {/* Banco de dados */}
@@ -190,18 +203,22 @@ function SvgDesktop({
       <rect x={380} y={375} width={160} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
       <text
         x={460}
-        y={411}
+        y={401}
         fontSize="14px"
         fontWeight="500"
         textAnchor="middle"
         fill={corTinta}
         style={fontSansStyle}
       >
-        {traduzir(rotulos.servicoNotificacao, idioma)}
+        {quebrar(traduzir(rotulos.servicoNotificacao, idioma), " ").map((linha, i) => (
+          <tspan key={linha} x={460} dy={i === 0 ? 0 : 16}>
+            {linha}
+          </tspan>
+        ))}
       </text>
       <text
         x={460}
-        y={431}
+        y={437}
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
@@ -230,12 +247,12 @@ function SvgDesktop({
         {rotulos.https}
       </text>
 
-      <text x={185} y={285} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <text x={178} y={312} fontSize="11px" fontWeight="400" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
 
       {/* Rótulo Tempo real da ligação */}
-      <text x={360} y={345} fontSize="11px" fontWeight="400" textAnchor="end" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <text x={354} y={345} fontSize="11px" fontWeight="400" textAnchor="end" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.tempoReal, idioma)}
       </text>
     </svg>
@@ -380,7 +397,7 @@ function SvgCelular({
       </text>
 
       {/* Armazenamento de arquivos */}
-      <rect x={35} y={209} width={280} height={30} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <rect x={39} y={209} width={268} height={30} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
       <text x={45} y={228} fontSize="12px" fontWeight="500" textAnchor="start" fill={corTinta} style={fontSansStyle}>
         {traduzir(rotulos.armazenamentoArquivos, idioma)}
       </text>
@@ -425,26 +442,19 @@ function SvgCelular({
       {/* Painel -> API */}
       <line x1={235} y1={89} x2={159} y2={111} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
       {/* API -> Banco */}
-      <line x1={159} y1={120} x2={39} y2={188} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
-      {/* API -> Armazenamento */}
-      <line x1={159} y1={130} x2={35} y2={224} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
-      {/* API -> IA */}
-      <line x1={159} y1={140} x2={39} y2={260} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
-      {/* API -> Notificação */}
-      <line x1={159} y1={150} x2={39} y2={296} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
+      <line x1={20} y1={155} x2={20} y2={296} stroke={corTintaEsmaecida} strokeWidth="1.5" />
+      {/* Tronco -> Banco, Armazenamento, IA, Notificação */}
+      {[188, 224, 260, 296].map((y) => (
+        <line key={y} x1={20} y1={y} x2={39} y2={y} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#${markerId})`} />
+      ))}
 
       {/* Rótulos de conexão */}
-      <text x={91} y={94} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <text x={76} y={104} fontSize="11px" fontWeight="400" textAnchor="end" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
 
-      <text x={243} y={94} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <text x={242} y={104} fontSize="11px" fontWeight="400" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
-      </text>
-
-      {/* Rótulo Tempo real */}
-      <text x={280} y={275} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
-        {traduzir(rotulos.tempoReal, idioma)}
       </text>
     </svg>
   );
