@@ -7,6 +7,10 @@ export type Topico = {
 };
 
 export const sobre = {
+  titulo: {
+    pt: "Sobre",
+    en: "About",
+  } as Traduzido<string>,
   topicos: [
     {
       valor: {
