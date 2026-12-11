@@ -6,7 +6,7 @@ import React from "react";
 import { Idioma, traduzir, rotaDoIdioma, caminhoPublico } from "@/lib/idioma";
 import { Moldura } from "@/components/comum/Moldura";
 import { EspacoReservado } from "@/components/comum/EspacoReservado";
-import { destaques, secundarios } from "@/conteudo/inicio/projetos";
+import { destaques, secundarios, secao } from "@/conteudo/inicio/projetos";
 import { guardarRetangulo } from "@/lib/transicaoCaso";
 import { useProjetoEmFoco } from "./useProjetoEmFoco";
 
@@ -44,15 +44,14 @@ export default function Projetos({ idioma }: ProjetosProps) {
       className="tom-escuro bg-fundo text-tinta py-32 px-5 lg:px-16"
     >
       {/* Mobile title and compact index */}
-      <div className="lg:hidden mb-8 flex flex-col gap-6">
+      <div className="lg:hidden mb-8 flex flex-col gap-6 min-w-0">
         <h2
-          id="titulo-projetos"
           data-revelar
           className="t-titulo-l text-tinta"
         >
-          Projetos
+          {traduzir(secao.titulo, idioma)}
         </h2>
-        <div className="flex gap-3 items-center overflow-x-auto pb-2">
+        <div className="flex gap-3 items-center overflow-x-auto pb-2 min-w-0">
           {destaques.map((projeto, indice) => (
             <button
               key={projeto.slug}
@@ -69,23 +68,21 @@ export default function Projetos({ idioma }: ProjetosProps) {
         </div>
       </div>
 
-      <div className="flex gap-24 lg:gap-96 items-start">
+      <div className="flex gap-8 lg:gap-16 items-start min-w-0">
         {/* Left sidebar - sticky (desktop only) */}
-        <div className="hidden lg:flex flex-col gap-10 w-96 sticky top-32 shrink-0">
+        <div className="hidden lg:flex flex-col gap-10 flex-shrink-0 sticky top-32">
           <h2
-            id="titulo-projetos"
             data-revelar
             className="t-display-m text-tinta whitespace-nowrap"
           >
-            Projetos
+            {traduzir(secao.titulo, idioma)}
           </h2>
 
           {/* Index */}
-          <div className="flex flex-col gap-0 w-full">
+          <div className="flex flex-col gap-0">
             {destaques.map((projeto, indice) => (
               <div
                 key={projeto.slug}
-                ref={registrar(indice)}
                 className="border-b border-linha flex gap-3 items-center py-3.5 px-0"
                 aria-current={indice === emFoco ? "true" : undefined}
               >
@@ -109,14 +106,14 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 {/* Text */}
                 <div className="flex flex-col gap-1 flex-1 min-w-0">
                   <p
-                    className={`t-titulo-m whitespace-nowrap ${
+                    className={`t-titulo-m whitespace-nowrap overflow-hidden text-ellipsis ${
                       indice === emFoco ? "text-tinta" : "text-esmaecida"
                     }`}
                   >
                     {traduzir(projeto.nome, idioma)}
                   </p>
                   <p
-                    className={`rotulo-s min-w-full whitespace-nowrap overflow-hidden text-ellipsis ${
+                    className={`rotulo-s whitespace-nowrap overflow-hidden text-ellipsis ${
                       indice === emFoco ? "text-tinta" : "text-esmaecida"
                     }`}
                   >
@@ -134,19 +131,18 @@ export default function Projetos({ idioma }: ProjetosProps) {
           {destaques.map((projeto, indice) => (
             <div
               key={projeto.slug}
-              className={`flex flex-col gap-6 ${
-                indice !== emFoco ? "hidden lg:flex" : ""
-              }`}
+              ref={registrar(indice)}
+              className="flex flex-col gap-6 min-w-0"
             >
               {/* Print frame with optional overlay */}
-              <div className="relative w-full">
+              <div className="relative w-full min-w-0">
                 <Link
                   href={rotaDoIdioma(idioma, `/projetos/${projeto.slug}/`)}
                   className="block relative"
                   onClick={(e) => handleClickGuardarRetangulo(e, projeto.slug)}
                   aria-label={
                     projeto.print && "arquivo" in projeto.print
-                      ? `Ver caso: ${traduzir(projeto.nome, idioma)}`
+                      ? `${traduzir(projeto.textoVerCaso, idioma)}: ${traduzir(projeto.nome, idioma)}`
                       : undefined
                   }
                 >
@@ -157,7 +153,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                         ? `${projeto.print.largura} / ${projeto.print.altura}`
                         : undefined
                     }
-                    className="w-full max-w-screen-lg"
+                    className="w-full"
                     data-print-alvo=""
                   >
                     {projeto.print && "arquivo" in projeto.print ? (
@@ -178,7 +174,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                           }
                         />
                         <span className="sr-only">
-                          . Ver caso: {traduzir(projeto.nome, idioma)}
+                          . {traduzir(projeto.textoVerCaso, idioma)}: {traduzir(projeto.nome, idioma)}
                         </span>
                       </>
                     )}
@@ -188,7 +184,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 {/* Mobile overlay for TeamUp */}
                 {projeto.telaSobreposta &&
                   "arquivo" in projeto.telaSobreposta && (
-                    <div className="absolute bottom-6 right-6 max-w-xs">
+                    <div className="absolute bottom-6 right-6 w-[26%]">
                       <Moldura
                         tipo="celular"
                         proporcao={`${projeto.telaSobreposta.largura} / ${projeto.telaSobreposta.altura}`}
@@ -206,8 +202,8 @@ export default function Projetos({ idioma }: ProjetosProps) {
               </div>
 
               {/* Legend - label, name, and link */}
-              <div className="flex gap-6 items-end justify-between px-10 lg:px-0">
-                <div className="flex flex-col gap-1.5 shrink-0">
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-6 px-5 lg:px-0 min-w-0">
+                <div className="flex flex-col gap-1.5 min-w-0">
                   <p className="rotulo text-esmaecida">
                     {traduzir(projeto.rotulo, idioma)}
                   </p>
@@ -219,14 +215,14 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 {/* Ver caso link */}
                 <Link
                   href={rotaDoIdioma(idioma, `/projetos/${projeto.slug}/`)}
-                  className="flex gap-2 items-center min-h-11 shrink-0"
+                  className="flex gap-2 items-center min-h-11 lg:flex-shrink-0"
                   onClick={(e) => handleClickGuardarRetangulo(e, projeto.slug)}
                 >
-                  <span className="rotulo text-tinta">
+                  <span className="rotulo text-tinta min-w-0 break-words">
                     {traduzir(projeto.textoVerCaso, idioma)}: {traduzir(projeto.nome, idioma)}
                   </span>
                   <svg
-                    className="w-4 h-4 shrink-0 text-tinta"
+                    className="w-4 h-4 flex-shrink-0 text-tinta"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -244,7 +240,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
           ))}
 
           {/* Secondary projects */}
-          <div className="mt-8 lg:mt-16 flex flex-col gap-6 lg:gap-8 px-10 lg:px-0">
+          <div className="mt-8 lg:mt-16 flex flex-col gap-6 lg:gap-8 px-5 lg:px-0">
             <h3 className="t-titulo-m text-tinta lg:hidden">
               {idioma === "pt" ? "Outros projetos" : "Other projects"}
             </h3>
@@ -262,7 +258,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                   href={projeto.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rotulo text-tinta hover:text-tinta"
+                  className="rotulo text-tinta hover:text-tinta break-all"
                 >
                   {projeto.url.replace("https://", "")}
                 </a>

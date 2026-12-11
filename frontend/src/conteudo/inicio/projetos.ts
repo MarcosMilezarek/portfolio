@@ -20,6 +20,13 @@ export interface Secundario {
   url: string;
 }
 
+export const secao = {
+  titulo: {
+    pt: "Projetos",
+    en: "Projects",
+  },
+} as const;
+
 const destaques: Destaque[] = [
   {
     slug: "teamup",
