@@ -5,6 +5,13 @@ export interface Pergunta {
   resposta: Traduzido<string>;
 }
 
+export const secao = {
+  titulo: {
+    pt: "Perguntas",
+    en: "Questions",
+  },
+};
+
 export const perguntas: Pergunta[] = [
   {
     titulo: {

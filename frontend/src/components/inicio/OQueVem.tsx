@@ -1,16 +1,12 @@
 import type { Idioma } from "@/lib/idioma";
 import { traduzir } from "@/lib/idioma";
-import { oQueVem } from "@/conteudo/inicio/o-que-vem";
+import { secao, oQueVem } from "@/conteudo/inicio/o-que-vem";
 
 interface OQueVemProps {
   idioma: Idioma;
 }
 
 export default function OQueVem({ idioma }: OQueVemProps) {
-  const titulo =
-    idioma === "pt"
-      ? "O que vem em cada sistema"
-      : "What every system ships with";
 
   return (
     <section
@@ -26,7 +22,7 @@ export default function OQueVem({ idioma }: OQueVemProps) {
           data-revelar
           className="t-display-m mb-16 text-tinta"
         >
-          {titulo}
+          {traduzir(secao.titulo, idioma)}
         </h2>
 
         {/* Grade de itens */}

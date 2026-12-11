@@ -12,6 +12,13 @@ export type Grupo = {
   entradas: Entrada[];
 };
 
+export const secao = {
+  titulo: {
+    pt: "Trajetória",
+    en: "Career",
+  },
+};
+
 export const trajetoria = {
   grupos: [
     {
