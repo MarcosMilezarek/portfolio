@@ -10,6 +10,9 @@ import {
 } from "@/conteudo/metadados";
 import "@/app/globals.css";
 import { ProvedorMovimento } from "@/components/movimento/ProvedorMovimento";
+import Carregamento from "@/components/layout/Carregamento";
+import Cabecalho from "@/components/layout/Cabecalho";
+import Rodape from "@/components/layout/Rodape";
 
 const idioma = "pt";
 
@@ -63,7 +66,12 @@ export default function PtLayout({ children }: { children: ReactNode }) {
         <a href="#conteudo" className="sr-only">
           {textosPaginaInicial.pularParaConteudo.pt}
         </a>
-        <ProvedorMovimento>{children}</ProvedorMovimento>
+        <Carregamento />
+        <ProvedorMovimento>
+          <Cabecalho idioma={idioma} />
+          {children}
+          <Rodape idioma={idioma} />
+        </ProvedorMovimento>
       </body>
     </html>
   );
