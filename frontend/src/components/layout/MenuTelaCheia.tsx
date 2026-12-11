@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Idioma } from "@/lib/idioma";
@@ -30,6 +30,27 @@ export function MenuTelaCheia({
   const botaoFecharRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const textos = textosCabecalho[idioma];
+  const [iconeX, setIconeX] = useState(false);
+  // Quadrado de acento: posição vertical e se há item sob ponteiro ou foco
+  const [indicadorY, setIndicadorY] = useState(0);
+  const [indicadorVisivel, setIndicadorVisivel] = useState(false);
+
+  const estiloLinhaIcone: React.CSSProperties = {
+    transformBox: "fill-box",
+    transformOrigin: "center",
+    transition: "transform var(--dur-menu-icone) var(--curva-menu-icone)",
+  };
+
+  // As linhas do ícone giram até formar o X depois da montagem
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIconeX(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const mostrarIndicador = (li: HTMLElement) => {
+    setIndicadorY(li.offsetTop + li.offsetHeight / 2);
+    setIndicadorVisivel(true);
+  };
 
   // Efeito: Pausar rolagem, aplicar inert, configurar foco e animação
   useEffect(() => {
@@ -234,25 +255,28 @@ export function MenuTelaCheia({
               height="16"
               viewBox="0 0 16 16"
               fill="none"
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
             >
               <line
                 x1="2"
-                y1="2"
+                y1="6"
                 x2="14"
-                y2="14"
+                y2="6"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
+                style={{ ...estiloLinhaIcone, transform: iconeX ? "translateY(2px) rotate(45deg)" : "none" }}
               />
               <line
-                x1="14"
-                y1="2"
-                x2="2"
-                y2="14"
+                x1="2"
+                y1="10"
+                x2="14"
+                y2="10"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
+                style={{ ...estiloLinhaIcone, transform: iconeX ? "translateY(-2px) rotate(-45deg)" : "none" }}
               />
             </svg>
           </button>
@@ -263,15 +287,36 @@ export function MenuTelaCheia({
       <div className="flex flex-col md:flex-row gap-24 px-5 md:px-16 pb-16 flex-1">
         {/* Navegação */}
         <nav className="flex-1">
-          <ul className="flex flex-col gap-0">
+          <ul
+            className="relative flex flex-col gap-0"
+            onMouseLeave={() => setIndicadorVisivel(false)}
+            onBlur={() => setIndicadorVisivel(false)}
+          >
+            {/* Quadrado único que se desloca até o item sob o ponteiro ou com foco */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 w-3 h-3 -mt-1.5 bg-acento rounded-sm"
+              style={{
+                opacity: indicadorVisivel ? 1 : 0,
+                transform: `translateY(${indicadorY}px)`,
+                transition:
+                  "transform var(--dur-curta) var(--curva-movimento), opacity var(--dur-curta) var(--curva-movimento)",
+              }}
+            />
             {itens.map((item) => (
-              <li key={item.id}>
+              <li
+                key={item.id}
+                onMouseEnter={(e) => mostrarIndicador(e.currentTarget)}
+                onFocus={(e) => mostrarIndicador(e.currentTarget)}
+              >
                 <Link
                   href={rotaDoIdioma(idioma, `/#${item.ancora}`)}
                   onClick={handleItemClick}
-                  className="block border-b border-linha py-4 t-display-l text-tinta transition-opacity hover:opacity-70"
+                  className="group block border-b border-linha py-4 pl-8 t-display-l text-tinta transition-colors duration-[var(--dur-curta)] ease-[var(--curva-movimento)] hover:text-esmaecida focus-visible:text-esmaecida"
                 >
-                  {traduzir(item.rotulo, idioma)}
+                  <span className="inline-block [transition:transform_var(--dur-curta)_var(--curva-movimento)] group-hover:translate-x-3 group-focus-visible:translate-x-3">
+                    {traduzir(item.rotulo, idioma)}
+                  </span>
                   <svg
                     width="32"
                     height="32"
