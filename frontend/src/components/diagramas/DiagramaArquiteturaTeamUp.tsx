@@ -16,10 +16,12 @@ const fontSansStyle = { fontFamily: "var(--font-sans), sans-serif" };
 function SvgDesktop({
   tituloId,
   descricaoId,
+  idSufixo,
   idioma,
 }: {
   tituloId: string;
   descricaoId: string;
+  idSufixo: string;
   idioma: Idioma;
 }) {
   const corFundo = "var(--cor-fundo)";
@@ -42,6 +44,19 @@ function SvgDesktop({
         border: `1px solid ${corLinha}`,
       }}
     >
+      <defs>
+        <marker
+          id={`arrowhead-${idSufixo}`}
+          markerWidth="10"
+          markerHeight="10"
+          refX="9"
+          refY="3"
+          orient="auto"
+        >
+          <polygon points="0 0, 10 3, 0 6" fill={corTintaEsmaecida} />
+        </marker>
+      </defs>
+
       <title id={tituloId}>{traduzir(diagramaArquiteturaTeamUp.titulo, idioma)}</title>
       <desc id={descricaoId}>{traduzir(diagramaArquiteturaTeamUp.descricao, idioma)}</desc>
 
@@ -60,12 +75,12 @@ function SvgDesktop({
       </text>
 
       {/* Portal do Candidato */}
-      <rect x={23} y={169} width={128} height={72} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-      <text x={87} y={199} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+      <rect x={23} y={169} width={140} height={72} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <text x={93} y={199} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
         {traduzir(rotulos.portalCandidato, idioma)}
       </text>
       <text
-        x={87}
+        x={93}
         y={219}
         fontSize="11px"
         fontWeight="400"
@@ -119,12 +134,12 @@ function SvgDesktop({
       </text>
 
       {/* Banco de dados */}
-      <rect x={395} y={63} width={140} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-      <text x={465} y={99} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+      <rect x={380} y={63} width={160} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <text x={460} y={99} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
         {traduzir(rotulos.bancodeDados, idioma)}
       </text>
       <text
-        x={465}
+        x={460}
         y={119}
         fontSize="11px"
         fontWeight="400"
@@ -136,10 +151,10 @@ function SvgDesktop({
       </text>
 
       {/* Armazenamento de arquivos */}
-      <rect x={395} y={167} width={140} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <rect x={380} y={167} width={160} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
       <text
-        x={465}
-        y={199}
+        x={460}
+        y={203}
         fontSize="14px"
         fontWeight="500"
         textAnchor="middle"
@@ -150,12 +165,12 @@ function SvgDesktop({
       </text>
 
       {/* Serviço de IA */}
-      <rect x={395} y={271} width={140} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-      <text x={465} y={307} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+      <rect x={380} y={271} width={160} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <text x={460} y={307} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
         {traduzir(rotulos.servicoIA, idioma)}
       </text>
       <text
-        x={465}
+        x={460}
         y={327}
         fontSize="11px"
         fontWeight="400"
@@ -167,9 +182,9 @@ function SvgDesktop({
       </text>
 
       {/* Serviço de notificação */}
-      <rect x={395} y={375} width={140} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <rect x={380} y={375} width={160} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
       <text
-        x={465}
+        x={460}
         y={411}
         fontSize="14px"
         fontWeight="500"
@@ -180,7 +195,7 @@ function SvgDesktop({
         {traduzir(rotulos.servicoNotificacao, idioma)}
       </text>
       <text
-        x={465}
+        x={460}
         y={431}
         fontSize="11px"
         fontWeight="400"
@@ -191,6 +206,20 @@ function SvgDesktop({
         {traduzir(rotulos.tempoReal, idioma)}
       </text>
 
+      {/* Conexões da arquitetura */}
+      {/* Portal -> API */}
+      <line x1={163} y1={205} x2={215} y2={235} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* Painel -> API */}
+      <line x1={163} y1={305} x2={215} y2={259} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> Banco */}
+      <line x1={351} y1={225} x2={380} y2={103} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> Armazenamento */}
+      <line x1={351} y1={245} x2={380} y2={207} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> IA */}
+      <line x1={351} y1={259} x2={380} y2={311} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> Notificação */}
+      <line x1={351} y1={275} x2={380} y2={415} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+
       {/* Rótulos de conexão */}
       <text x={167} y={185} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
@@ -199,6 +228,11 @@ function SvgDesktop({
       <text x={167} y={285} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
+
+      {/* Rótulo Tempo real */}
+      <text x={440} y={350} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {traduzir(rotulos.tempoReal, idioma)}
+      </text>
     </svg>
   );
 }
@@ -206,10 +240,12 @@ function SvgDesktop({
 function SvgCelular({
   tituloId,
   descricaoId,
+  idSufixo,
   idioma,
 }: {
   tituloId: string;
   descricaoId: string;
+  idSufixo: string;
   idioma: Idioma;
 }) {
   const corFundo = "var(--cor-fundo)";
@@ -232,6 +268,19 @@ function SvgCelular({
         border: `1px solid ${corLinha}`,
       }}
     >
+      <defs>
+        <marker
+          id={`arrowhead-${idSufixo}`}
+          markerWidth="10"
+          markerHeight="10"
+          refX="9"
+          refY="3"
+          orient="auto"
+        >
+          <polygon points="0 0, 10 3, 0 6" fill={corTintaEsmaecida} />
+        </marker>
+      </defs>
+
       <title id={tituloId}>{traduzir(diagramaArquiteturaTeamUp.titulo, idioma)}</title>
       <desc id={descricaoId}>{traduzir(diagramaArquiteturaTeamUp.descricao, idioma)}</desc>
 
@@ -326,7 +375,7 @@ function SvgCelular({
       </text>
 
       {/* Armazenamento de arquivos */}
-      <rect x={39} y={209} width={268} height={30} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+      <rect x={35} y={209} width={280} height={30} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
       <text x={45} y={228} fontSize="12px" fontWeight="500" textAnchor="start" fill={corTinta} style={fontSansStyle}>
         {traduzir(rotulos.armazenamentoArquivos, idioma)}
       </text>
@@ -365,6 +414,20 @@ function SvgCelular({
         {traduzir(rotulos.tempoReal, idioma)}
       </text>
 
+      {/* Conexões da arquitetura */}
+      {/* Portal -> API */}
+      <line x1={83} y1={89} x2={159} y2={111} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* Painel -> API */}
+      <line x1={235} y1={89} x2={159} y2={111} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> Banco */}
+      <line x1={159} y1={155} x2={173} y2={173} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> Armazenamento */}
+      <line x1={159} y1={155} x2={173} y2={209} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> IA */}
+      <line x1={159} y1={155} x2={173} y2={245} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+      {/* API -> Notificação */}
+      <line x1={159} y1={155} x2={173} y2={281} stroke={corTintaEsmaecida} strokeWidth="1.5" markerEnd={`url(#arrowhead-${idSufixo})`} />
+
       {/* Rótulos de conexão */}
       <text x={91} y={94} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
@@ -373,21 +436,29 @@ function SvgCelular({
       <text x={243} y={94} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
+
+      {/* Rótulo Tempo real */}
+      <text x={280} y={275} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {traduzir(rotulos.tempoReal, idioma)}
+      </text>
     </svg>
   );
 }
 
 export default function DiagramaArquiteturaTeamUp({ idioma, className = "" }: DiagramaArquiteturaTeamUpProps) {
-  const tituloId = useId();
-  const descricaoId = useId();
+  const baseId = useId();
+  const tituloDesktop = `${baseId}-titulo-desktop`;
+  const descricaoDesktop = `${baseId}-descricao-desktop`;
+  const tituloCelular = `${baseId}-titulo-celular`;
+  const descricaoCelular = `${baseId}-descricao-celular`;
 
   return (
     <figure className={className}>
       <div className="hidden lg:block">
-        <SvgDesktop tituloId={tituloId} descricaoId={descricaoId} idioma={idioma} />
+        <SvgDesktop tituloId={tituloDesktop} descricaoId={descricaoDesktop} idSufixo="desktop" idioma={idioma} />
       </div>
       <div className="lg:hidden">
-        <SvgCelular tituloId={tituloId} descricaoId={descricaoId} idioma={idioma} />
+        <SvgCelular tituloId={tituloCelular} descricaoId={descricaoCelular} idSufixo="celular" idioma={idioma} />
       </div>
       <figcaption className="sr-only">{traduzir(diagramaArquiteturaTeamUp.legenda, idioma)}</figcaption>
     </figure>
