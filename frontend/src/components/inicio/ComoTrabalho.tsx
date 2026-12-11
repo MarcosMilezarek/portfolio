@@ -29,50 +29,6 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
     }
   }, [animado, secaoRef]);
 
-  // Ajusta top e height do sticky conforme o breakpoint
-  useEffect(() => {
-    const stickyDiv = secaoRef.current?.querySelector('div[class*="sticky"]') as HTMLElement;
-    if (!stickyDiv || !animado) return;
-
-    const updateStickyPosition = () => {
-      const isLg = window.matchMedia('(min-width: 1024px)').matches;
-      const cabecalhoHeight = isLg ? 64 : 56;
-      const respiracao = 16; // 1rem
-
-      stickyDiv.style.top = `calc(${cabecalhoHeight}px + ${respiracao}px)`;
-      stickyDiv.style.height = `calc(100svh - ${cabecalhoHeight}px - ${respiracao}px)`;
-    };
-
-    updateStickyPosition();
-    window.addEventListener('resize', updateStickyPosition);
-
-    return () => {
-      window.removeEventListener('resize', updateStickyPosition);
-    };
-  }, [animado, secaoRef]);
-
-  // Ajusta altura e classe do contêiner de ilustrações conforme o breakpoint
-  useEffect(() => {
-    const ilustracoesDiv = secaoRef.current?.querySelector('div:last-child') as HTMLElement;
-    if (!ilustracoesDiv || !animado) return;
-
-    const updateIlustracoesLayout = () => {
-      const isLg = window.matchMedia('(min-width: 1024px)').matches;
-      if (isLg) {
-        ilustracoesDiv.style.height = '100%';
-      } else {
-        ilustracoesDiv.style.height = '330px';
-      }
-    };
-
-    updateIlustracoesLayout();
-    window.addEventListener('resize', updateIlustracoesLayout);
-
-    return () => {
-      window.removeEventListener('resize', updateIlustracoesLayout);
-    };
-  }, [animado, secaoRef]);
-
   return (
     <section
       ref={secaoRef}
@@ -88,7 +44,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
       <div
         className={
           animado
-            ? 'sticky overflow-visible'
+            ? 'sticky top-[72px] lg:top-20 overflow-visible h-[calc(100svh-72px)] lg:h-[calc(100svh-80px)]'
             : 'max-w-6xl mx-auto py-32'
         }
       >
@@ -187,7 +143,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
           </div>
 
           {/* Ilustrações */}
-          <div className={animado ? 'w-full lg:absolute lg:right-16 lg:top-0 lg:w-[560px] pointer-events-none' : 'w-full mt-8 space-y-8 max-w-2xl'}>
+          <div className={animado ? 'relative w-full h-[330px] lg:h-full lg:absolute lg:right-16 lg:top-0 lg:w-[560px] pointer-events-none' : 'w-full mt-8 space-y-8 max-w-2xl'}>
             {comoTrabalho.etapas.map((etapa, index) => {
               const isFocused = emFoco === index;
 
@@ -201,11 +157,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                           pointerEvents: !isFocused ? 'none' : 'auto',
                           transition: `opacity var(--duracao-tom) var(--curva-tom)`,
                           position: 'absolute',
-                          top: '8px',
-                          left: 0,
-                          right: 0,
-                          width: '100%',
-                          height: '100%',
+                          inset: 0,
                         }
                       : {}
                   }

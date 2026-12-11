@@ -13,8 +13,9 @@ interface CabecalhoProps {
   onMenuFechar?: () => void;
 }
 
-export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
+export function AlternadorIdioma({ idioma, rodape = false }: { idioma: Idioma; rodape?: boolean }) {
   const pathname = usePathname();
+  const corVariavel = rodape ? 'var(--cor-tinta)' : 'var(--cab-tinta)';
 
   return (
     <nav aria-label={idioma === "pt" ? "Mudar idioma" : "Change language"}>
@@ -25,7 +26,7 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
               lang="pt-BR"
               className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest"
               style={{
-                color: 'var(--cab-tinta)',
+                color: corVariavel,
                 transition: `color var(--duracao-tom) var(--curva-tom)`,
               }}
               aria-current="page"
@@ -38,7 +39,7 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
               hrefLang="en"
               className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest hover:opacity-100"
               style={{
-                color: 'var(--cab-tinta)',
+                color: corVariavel,
                 opacity: 0.6,
                 transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
               }}
@@ -54,7 +55,7 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
               hrefLang="pt"
               className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest hover:opacity-100"
               style={{
-                color: 'var(--cab-tinta)',
+                color: corVariavel,
                 opacity: 0.6,
                 transition: `color var(--duracao-tom) var(--curva-tom), opacity 200ms ease-out`,
               }}
@@ -65,7 +66,7 @@ export function AlternadorIdioma({ idioma }: { idioma: Idioma }) {
               lang="en"
               className="inline-flex items-center justify-center h-11 w-11 font-mono text-xs font-medium uppercase tracking-widest"
               style={{
-                color: 'var(--cab-tinta)',
+                color: corVariavel,
                 transition: `color var(--duracao-tom) var(--curva-tom)`,
               }}
               aria-current="page"
