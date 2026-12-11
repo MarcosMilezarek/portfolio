@@ -37,7 +37,8 @@ export function caminhoEquivalente(pathname: string, destino: Idioma): string {
     : pathname;
 
   if (destino === "pt") {
-    return caminhoSemBase.replace(/^\/en/, "");
+    const semEn = caminhoSemBase.replace(/^\/en/, "");
+    return semEn || "/";
   }
 
   if (caminhoSemBase.startsWith("/en")) {
