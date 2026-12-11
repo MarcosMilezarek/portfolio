@@ -98,13 +98,13 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 aria-current={indice === emFoco ? "true" : undefined}
               >
                 {/* Marker */}
-                <div
+                <span
                   className={`shrink-0 size-2.5 ${
                     indice === emFoco ? "bg-acento" : "hidden"
                   }`}
                   aria-hidden="true"
                 />
-                <div
+                <span
                   className={`shrink-0 size-2.5 ${
                     indice === emFoco ? "hidden" : ""
                   }`}
@@ -112,7 +112,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 />
 
                 {/* Thumbnail */}
-                <div className="relative bg-superficie border border-linha h-12 w-24 shrink-0 overflow-hidden">
+                <span className="block relative bg-superficie border border-linha h-12 w-24 shrink-0 overflow-hidden">
                   {"arquivo" in projeto.print && (
                     <Image
                       src={caminhoPublico(projeto.print.arquivo)}
@@ -122,25 +122,25 @@ export default function Projetos({ idioma }: ProjetosProps) {
                       className="object-cover"
                     />
                   )}
-                </div>
+                </span>
 
                 {/* Text */}
-                <div className="flex flex-col gap-1 flex-1 min-w-0">
-                  <p
-                    className={`t-titulo-m whitespace-nowrap overflow-hidden text-ellipsis ${
+                <span className="flex flex-col gap-1 flex-1 min-w-0">
+                  <span
+                    className={`block t-titulo-m whitespace-nowrap overflow-hidden text-ellipsis ${
                       indice === emFoco ? "text-tinta" : "text-esmaecida"
                     }`}
                   >
                     {traduzir(projeto.nome, idioma)}
-                  </p>
-                  <p
-                    className={`rotulo-s whitespace-nowrap overflow-hidden text-ellipsis ${
+                  </span>
+                  <span
+                    className={`block rotulo-s whitespace-nowrap overflow-hidden text-ellipsis ${
                       indice === emFoco ? "text-tinta" : "text-esmaecida"
                     }`}
                   >
                     {traduzir(projeto.rotulo, idioma)}
-                  </p>
-                </div>
+                  </span>
+                </span>
               </button>
             ))}
           </div>
