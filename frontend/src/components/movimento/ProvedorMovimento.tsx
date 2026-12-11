@@ -36,13 +36,10 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
   const lenisRef = useRef<Lenis | null>(null);
   const ctxRef = useRef<gsap.Context | null>(null);
   const limpezeRef = useRef<Array<() => void>>([]);
-  const inicializado = useRef(false);
+  const tickerFuncRef = useRef<((t: number) => void) | null>(null);
 
   // Inicializa Lenis e GSAP
   useEffect(() => {
-    if (inicializado.current) return;
-    inicializado.current = true;
-
     registrarPlugins();
 
     const reduzido = movimentoReduzido();
@@ -60,9 +57,11 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
 
         // Liga Lenis a ScrollTrigger e ao gsap.ticker
         lenis.on('scroll', ScrollTrigger.update);
-        gsap.ticker.add((t: number) => {
+        const tickerFunc = (t: number) => {
           lenis.raf(t * 1000);
-        });
+        };
+        tickerFuncRef.current = tickerFunc;
+        gsap.ticker.add(tickerFunc);
         gsap.ticker.lagSmoothing(0);
       }
     });
@@ -72,6 +71,10 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
     return () => {
       if (lenisRef.current) {
         lenisRef.current.destroy();
+      }
+      if (tickerFuncRef.current) {
+        gsap.ticker.remove(tickerFuncRef.current);
+        tickerFuncRef.current = null;
       }
       ctx.revert();
     };

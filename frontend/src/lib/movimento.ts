@@ -19,14 +19,14 @@ export function movimentoReduzido(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function useMovimentoReduzido(): boolean {
-  const subscribe = (callback: () => void) => {
-    if (typeof window === 'undefined') return () => {};
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    mediaQuery.addEventListener('change', callback);
-    return () => mediaQuery.removeEventListener('change', callback);
-  };
+function subscribe(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mediaQuery.addEventListener('change', callback);
+  return () => mediaQuery.removeEventListener('change', callback);
+}
 
+export function useMovimentoReduzido(): boolean {
   const getSnapshot = () => movimentoReduzido();
   const getServerSnapshot = () => false;
 
@@ -37,6 +37,8 @@ export function revelarPorLinha(
   el: HTMLElement,
   opcoes?: { gatilho?: 'rolagem' | 'carregamento'; atraso?: number }
 ): () => void {
+  registrarPlugins();
+
   if (movimentoReduzido()) {
     return () => {};
   }
@@ -67,15 +69,9 @@ export function revelarPorLinha(
         });
       };
 
-      if (document.documentElement.dataset.carregamento === 'fim') {
+      aguardarCarregamento().then(() => {
         handleCarregamento();
-      } else {
-        const handler = () => {
-          handleCarregamento();
-          document.removeEventListener('carregamento:fim', handler);
-        };
-        document.addEventListener('carregamento:fim', handler);
-      }
+      });
     } else {
       lines.forEach((line: HTMLElement, i: number) => {
         ScrollTrigger.create({
@@ -105,6 +101,8 @@ export function focoPorRolagem(opcoes: {
   quantidade: number;
   aoMudar: (indice: number, progresso: number) => void;
 }): () => void {
+  registrarPlugins();
+
   if (movimentoReduzido()) {
     return () => {};
   }
