@@ -84,7 +84,7 @@ Regras de dependência entre pastas:
 Slugs: `teamup`, `inventario-patrimonial`, `gestao-de-gastos`. Não existe `src/app/layout.tsx` nem `src/app/page.tsx` no estado final.
 
 Layouts raiz (`(pt)` e `en`), mesma composição, mudando só `lang` e `idioma`:
-- `<html lang suppressHydrationWarning className={montserrat.variable + jetbrainsMono.variable}>` (o atributo existe porque o Carregamento e o tom do cabeçalho marcam `<html>` antes da hidratação, front.md §5.10 e §7).
+- `<html lang suppressHydrationWarning className={geist.variable + geistMono.variable}>` (o atributo existe porque o Carregamento e o tom do cabeçalho marcam `<html>` antes da hidratação, front.md §5.10 e §7).
 - Dentro de `<body>`, nesta ordem: link "pular para o conteúdo" (alvo `#conteudo`); `Carregamento`; `ProvedorMovimento` envolvendo `Cabecalho`, `{children}` e `Rodape`.
 - `export const metadata` do idioma, vindo de `conteudo/metadados.ts` (§6).
 - Trocar de idioma muda de layout raiz, então o navegador faz carga completa de página. Aceito: o conteúdo é estático, o Carregamento não reaparece (flag de sessão) e o provedor de movimento é recriado. Alternativa descartada: um só layout raiz com `lang` dinâmico, que exigiria API instável de parâmetros de raiz.
@@ -98,7 +98,7 @@ Ordem de implementação (dependências entre arquivos): a coluna "Ordem" numera
 | `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.*`, `postcss.config.*` | gerados | 1 |
 | `next.config.ts` | export estático, `basePath`, imagens, §4 | 1 |
 | `src/app/globals.css` | tokens, escala tipográfica, utilitários (front.md §1); regras do Lenis; variáveis de tom do cabeçalho (§7 do front) | 2; completado no 12 |
-| `src/app/fontes.ts` | `next/font`: Montserrat e JetBrains Mono | 2 |
+| `src/app/fontes.ts` | `next/font`: Geist e Geist Mono (`geist`, `geistMono`) | 2 |
 | `src/app/(pt)/layout.tsx`, `src/app/en/layout.tsx` | layouts raiz | 6; completados no 13 (inclui Cabecalho, Rodape, Carregamento) |
 | `src/app/global-not-found.tsx` | página 404 com `html` próprio, PT e EN juntos | 6 |
 | `src/app/(pt)/page.tsx`, `src/app/en/page.tsx` | renderizam `PaginaInicial` com o idioma | 7 |
@@ -366,7 +366,7 @@ Regras:
 Varreduras de conferência (comandos de leitura, rodados em `frontend/`):
 - travessão e meia-risca: busca pelos caracteres U+2014 e U+2013 em `out/**/*.html`, nos arquivos de texto próprios do projeto (por exemplo `public/imagens/ada-lovelace-procedencia.txt`) e em `src/` deve voltar vazia; nunca em todo o `out/`, que inclui código de terceiros fora do controle do projeto (CA-89);
 - número do WhatsApp: `grep -rn 5554981613303 src` só em `conteudo/navegacao.ts`; em `out/`, só dentro de `href`;
-- `grep -rni geist src` e `grep -rni alembic src` vazios;
+- `grep -rniE "montserrat|jetbrains" src` e `grep -rni alembic src` vazios;
 - `grep -rn "<img" src/components/diagramas` vazio e nenhum `img` dentro das etapas de Como eu trabalho.
 
 ## §10 Cobertura dos requisitos
@@ -402,7 +402,7 @@ Valem para toda área, além do critério da linha: validação bruta com saída
 | Área (ordem) | Critério técnico |
 |---|---|
 | Projeto base (1) | gerador rodado como no §1; `next.config.ts` como no §4; `lenis` e `gsap` instalados; `out/index.html` existe após o build; sem arquivo de instruções, README nem imagem de exemplo; versões resolvidas conferidas no `package-lock.json`. |
-| Tema (2) | variáveis, utilitários e regras de front.md §1 existem; fontes por `next/font`; `grep -rni geist src` vazio. |
+| Tema (2) | variáveis, utilitários e regras de front.md §1 existem; fontes por `next/font`; `grep -rniE "montserrat|jetbrains" src` vazio. |
 | Idioma e componentes comuns (3) | `lib/idioma.ts` com as assinaturas do §3; `Botao` e `EspacoReservado` com as props de front.md §3; `EspacoReservado` expõe o rótulo a leitores de tela. |
 | Moldura (4) | `Moldura` com as props e proporções de front.md §3; aceita `data-print-alvo`. |
 | Movimento e contrato da transição (5) | provedor, utilitários e sinal de carregamento de front.md §2; contrato de front.md §8 (guardar, ler, limpar) sem quebrar sem `sessionStorage`; com redução de movimento, Lenis não é criado. |
