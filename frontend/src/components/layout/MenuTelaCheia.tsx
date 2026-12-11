@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Idioma } from "@/lib/idioma";
@@ -24,6 +24,9 @@ export function MenuTelaCheia({
   const { pausarRolagem, retomarRolagem } = useMovimento();
   const reduzidoMotion = useMovimentoReduzido();
   const menuRef = useRef<HTMLDivElement>(null);
+  const fundoRef = useRef<HTMLDivElement>(null);
+  const painelRef = useRef<HTMLDivElement>(null);
+  const fechandoRef = useRef(false);
   const botaoFecharRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const textos = textosCabecalho[idioma];
@@ -42,16 +45,6 @@ export function MenuTelaCheia({
     // Foco no botão Fechar
     botaoFecharRef.current?.focus();
 
-    // Animação de entrada
-    if (!reduzidoMotion && menuRef.current) {
-      gsap.set(menuRef.current, { opacity: 0 });
-      gsap.to(menuRef.current, {
-        opacity: 1,
-        duration: duracaoToken("--dur-curta"),
-        ease: curvaToken("--curva-movimento"),
-      });
-    }
-
     // Copiar ref para usar no cleanup
     const botaoMenu = botaoMenuRef?.current;
 
@@ -65,14 +58,51 @@ export function MenuTelaCheia({
       // Devolver foco ao botão MENU
       botaoMenu?.focus();
     };
-  }, [pausarRolagem, retomarRolagem, reduzidoMotion, botaoMenuRef]);
+  }, [pausarRolagem, retomarRolagem, botaoMenuRef]);
+
+  // No desktop o painel desce do topo (translateY); no celular só aparece (opacity)
+  const noDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
+
+  useLayoutEffect(() => {
+    if (reduzidoMotion || !painelRef.current || !fundoRef.current) return;
+    const duration = duracaoToken("--dur-media");
+    const ease = curvaToken("--curva-movimento");
+    const ctx = gsap.context(() => {
+      gsap.fromTo(fundoRef.current, { opacity: 0 }, { opacity: 1, duration, ease });
+      gsap.fromTo(
+        painelRef.current,
+        noDesktop() ? { yPercent: -100 } : { opacity: 0 },
+        noDesktop() ? { yPercent: 0, duration, ease } : { opacity: 1, duration, ease }
+      );
+    });
+    return () => ctx.revert();
+  }, [reduzidoMotion]);
+
+  // Saída animada; só depois o Cabecalho desmonta o menu
+  const solicitarFechar = useCallback(() => {
+    if (fechandoRef.current) return;
+    fechandoRef.current = true;
+    if (reduzidoMotion || !painelRef.current || !fundoRef.current) {
+      aoFechar();
+      return;
+    }
+    const duration = duracaoToken("--dur-media");
+    const ease = curvaToken("--curva-movimento");
+    gsap.to(fundoRef.current, { opacity: 0, duration, ease });
+    gsap.to(
+      painelRef.current,
+      noDesktop()
+        ? { yPercent: -100, duration, ease, onComplete: aoFechar }
+        : { opacity: 0, duration, ease, onComplete: aoFechar }
+    );
+  }, [reduzidoMotion, aoFechar]);
 
   // Efeito: Prender Tab e Esc
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Esc fecha o menu
       if (e.key === "Escape") {
-        aoFechar();
+        solicitarFechar();
         return;
       }
 
@@ -106,10 +136,10 @@ export function MenuTelaCheia({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [aoFechar]);
+  }, [solicitarFechar]);
 
   const handleItemClick = () => {
-    aoFechar();
+    solicitarFechar();
   };
 
   return (
@@ -119,8 +149,19 @@ export function MenuTelaCheia({
       aria-modal="true"
       id="menu"
       aria-label={textos.menu}
-      className="fixed inset-0 z-50 bg-fundo flex flex-col overflow-y-auto tom-escuro"
+      className="fixed inset-0 z-50"
     >
+      {/* Fundo desfocado (só visível a partir de lg, onde o painel não cobre a tela) */}
+      <div
+        ref={fundoRef}
+        aria-hidden="true"
+        onClick={solicitarFechar}
+        className="absolute inset-0 backdrop-blur-md bg-[color-mix(in_srgb,var(--cor-tinta)_20%,transparent)]" /* estimado */
+      />
+      <div
+        ref={painelRef}
+        className="relative h-full lg:h-auto lg:max-h-full bg-fundo flex flex-col overflow-y-auto tom-escuro"
+      >
       {/* Barra Superior */}
       <div className="flex items-center justify-between px-5 md:px-16 h-14 md:h-16 border-b border-[var(--cor-linha)]">
         {/* Logo MM */}
@@ -183,7 +224,7 @@ export function MenuTelaCheia({
           {/* Botão Fechar */}
           <button
             ref={botaoFecharRef}
-            onClick={aoFechar}
+            onClick={solicitarFechar}
             className="font-mono text-xs font-medium text-tinta uppercase tracking-widest h-11 px-3 border border-tinta transition-colors hover:bg-tinta hover:text-fundo flex items-center justify-center gap-2"
             aria-label={textos.fechar}
           >
@@ -280,6 +321,7 @@ export function MenuTelaCheia({
             </span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
