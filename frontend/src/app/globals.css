@@ -465,3 +465,33 @@ html[data-carregamento='fim'] .carregamento {
     line-height: 48px;
   }
 }
+
+/* Revelações de entrada: oculto só com movimento permitido e depois que o JS marcar */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-movimento] [data-retrato] {
+    opacity: 0;
+    transition: opacity var(--dur-longa) var(--curva-movimento);
+  }
+
+  html[data-movimento][data-carregamento='fim'] [data-retrato] {
+    opacity: 1;
+  }
+
+  [data-revelar-item][data-revelar-estado] {
+    opacity: 0;
+    transform: translateY(var(--deslocamento-revelar));
+    transition:
+      opacity var(--dur-longa) var(--curva-movimento),
+      transform var(--dur-longa) var(--curva-movimento);
+    transition-delay: calc(var(--i, 0) * var(--atraso-escalonado));
+  }
+
+  [data-revelar-item='opacidade'][data-revelar-estado] {
+    transform: none;
+  }
+
+  [data-revelar-item][data-revelar-estado='visivel'] {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -131,6 +131,36 @@ export function revelarPorLinha(
   };
 }
 
+// Revela por rolagem os elementos [data-revelar-item], uma vez cada. O estado inicial oculto
+// só existe depois que o JS marca o elemento (sem JS ou com movimento reduzido, tudo visível).
+export function revelarItens(): () => void {
+  if (movimentoReduzido()) return () => {};
+
+  const itens = Array.from(document.querySelectorAll<HTMLElement>('[data-revelar-item]'));
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      entradas.forEach((entrada) => {
+        if (!entrada.isIntersecting) return;
+        (entrada.target as HTMLElement).dataset.revelarEstado = 'visivel';
+        observador.unobserve(entrada.target);
+      });
+    },
+    { rootMargin: '0px 0px -10% 0px' }
+  );
+
+  itens.forEach((item) => {
+    item.dataset.revelarEstado = 'oculto';
+    observador.observe(item);
+  });
+
+  return () => {
+    observador.disconnect();
+    itens.forEach((item) => {
+      delete item.dataset.revelarEstado;
+    });
+  };
+}
+
 export function focoPorRolagem(opcoes: {
   secao: HTMLElement;
   quantidade: number;
