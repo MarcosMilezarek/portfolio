@@ -1,3 +1,5 @@
+"use client";
+
 import type { Idioma } from "@/lib/idioma";
 import { traduzir, caminhoPublico } from "@/lib/idioma";
 import { contato } from "@/conteudo/inicio/contato";
@@ -10,7 +12,7 @@ interface ContatoProps {
 }
 
 export default function Contato({ idioma }: ContatoProps) {
-  const titulo = idioma === "pt" ? "Vamos conversar." : "Let's talk.";
+  const emailContato = contatos.find((c) => c.id === "email");
 
   return (
     <section
@@ -28,7 +30,7 @@ export default function Contato({ idioma }: ContatoProps) {
             data-revelar
             className="t-display-l text-tinta"
           >
-            {titulo}
+            {traduzir(contato.titulo, idioma)}
           </h2>
 
           {/* Contact lines */}
@@ -37,8 +39,8 @@ export default function Contato({ idioma }: ContatoProps) {
               <a
                 key={contato.id}
                 href={contato.href}
-                target={contato.externo ? "_blank" : undefined}
-                rel={contato.externo ? "noopener noreferrer" : undefined}
+                target={contato.href.startsWith("https") ? "_blank" : undefined}
+                rel={contato.href.startsWith("https") ? "noopener noreferrer" : undefined}
                 className={`flex gap-6 items-center py-[22px] border-t border-linha ${
                   index === contatos.length - 1 ? "border-b" : ""
                 }`}
@@ -95,8 +97,8 @@ export default function Contato({ idioma }: ContatoProps) {
 
           {/* Actions: button + curriculum */}
           <div className="flex gap-4 items-start">
-            <Botao href="mailto:marcosmilezarek@gmail.com">
-              {idioma === "pt" ? "Escrever por e-mail" : "Send an email"}
+            <Botao href={emailContato?.href}>
+              {traduzir(contato.textosBotao.escrever, idioma)}
             </Botao>
 
             {contato.curriculo.arquivo === null ? (
@@ -133,11 +135,10 @@ export default function Contato({ idioma }: ContatoProps) {
         {/* Title and photo */}
         <div className="flex gap-4 items-start">
           <h2
-            id="titulo-contato"
             data-revelar
             className="t-display-m text-tinta flex-1"
           >
-            {titulo}
+            {traduzir(contato.titulo, idioma)}
           </h2>
 
           <div className="flex-shrink-0 mt-2">
@@ -155,8 +156,8 @@ export default function Contato({ idioma }: ContatoProps) {
             <a
               key={contato.id}
               href={contato.href}
-              target={contato.externo ? "_blank" : undefined}
-              rel={contato.externo ? "noopener noreferrer" : undefined}
+              target={contato.href.startsWith("https") ? "_blank" : undefined}
+              rel={contato.href.startsWith("https") ? "noopener noreferrer" : undefined}
               className={`flex flex-col gap-1 py-[14px] border-t border-linha ${
                 index === contatos.length - 1 ? "border-b" : ""
               }`}
@@ -212,8 +213,8 @@ export default function Contato({ idioma }: ContatoProps) {
 
         {/* Actions: button and curriculum */}
         <div className="flex flex-col gap-4">
-          <Botao href="mailto:marcosmilezarek@gmail.com">
-            {idioma === "pt" ? "Escrever por e-mail" : "Send an email"}
+          <Botao href={emailContato?.href}>
+            {traduzir(contato.textosBotao.escrever, idioma)}
           </Botao>
 
           {contato.curriculo.arquivo === null ? (
