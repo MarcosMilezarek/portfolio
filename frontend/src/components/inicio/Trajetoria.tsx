@@ -1,13 +1,12 @@
 import type { Idioma } from "@/lib/idioma";
 import { traduzir } from "@/lib/idioma";
-import { trajetoria } from "@/conteudo/inicio/trajetoria";
+import { secao, trajetoria } from "@/conteudo/inicio/trajetoria";
 
 interface TrajetoriaProps {
   idioma: Idioma;
 }
 
 export default function Trajetoria({ idioma }: TrajetoriaProps) {
-  const titulo = idioma === "pt" ? "Trajetória" : "Career";
 
   return (
     <section
@@ -23,7 +22,7 @@ export default function Trajetoria({ idioma }: TrajetoriaProps) {
           data-revelar
           className="t-display-m mb-16 text-tinta"
         >
-          {titulo}
+          {traduzir(secao.titulo, idioma)}
         </h2>
 
         {/* Grupos */}

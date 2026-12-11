@@ -5,6 +5,13 @@ export type Item = {
   frase: Traduzido<string>;
 };
 
+export const secao = {
+  titulo: {
+    pt: "O que vem em cada sistema",
+    en: "What every system ships with",
+  },
+};
+
 export const oQueVem = {
   itens: [
     {
