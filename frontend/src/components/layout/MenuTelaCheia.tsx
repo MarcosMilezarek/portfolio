@@ -7,7 +7,7 @@ import type { Idioma } from "@/lib/idioma";
 import { rotaDoIdioma, caminhoEquivalente, traduzir } from "@/lib/idioma";
 import { itens, contatos, textosCabecalho } from "@/conteudo/navegacao";
 import { useMovimento } from "@/components/movimento/ProvedorMovimento";
-import { useMovimentoReduzido } from "@/lib/movimento";
+import { useMovimentoReduzido, duracaoToken, curvaToken } from "@/lib/movimento";
 import gsap from "gsap";
 
 interface MenuTelaCheia {
@@ -47,8 +47,8 @@ export function MenuTelaCheia({
       gsap.set(menuRef.current, { opacity: 0 });
       gsap.to(menuRef.current, {
         opacity: 1,
-        duration: 0.2,
-        ease: "power2.out",
+        duration: duracaoToken("--dur-curta"),
+        ease: curvaToken("--curva-movimento"),
       });
     }
 
