@@ -15,6 +15,32 @@ interface IlustracaoEtapaProps {
 const fontMonoStyle = { fontFamily: "var(--font-mono), monospace" };
 const fontSansStyle = { fontFamily: "var(--font-sans), sans-serif" };
 
+// Quebra o texto em duas linhas, no espaço mais próximo do meio
+function dividirNoMeio(texto: string): [string, string] {
+  const meio = texto.length / 2;
+  let melhor = -1;
+  for (let i = 0; i < texto.length; i++) {
+    if (texto[i] === " " && (melhor < 0 || Math.abs(i - meio) < Math.abs(melhor - meio))) melhor = i;
+  }
+  return [texto.slice(0, melhor), texto.slice(melhor + 1)];
+}
+
+// Separa as duas últimas palavras do texto na segunda linha
+function ultimasDuasPalavras(texto: string): [string, string] {
+  const palavras = texto.split(" ");
+  return [palavras.slice(0, -2).join(" "), palavras.slice(-2).join(" ")];
+}
+
+// Rótulo "Nome (detalhe)": nome numa linha e o detalhe em uma ou duas linhas
+function linhasComDetalhe(texto: string, detalheEmDuas: boolean): string[] {
+  const i = texto.indexOf(" (");
+  if (i < 0) return [texto];
+  const detalhe = texto.slice(i + 1);
+  if (!detalheEmDuas) return [texto.slice(0, i), detalhe];
+  const j = detalhe.lastIndexOf(" · ");
+  return [texto.slice(0, i), detalhe.slice(0, j), detalhe.slice(j + 1)];
+}
+
 // Etapa 01: Casos de uso
 function SvgCasosDeUsoDesktop({
   tituloId,
@@ -76,7 +102,7 @@ function SvgCasosDeUsoDesktop({
       </text>
 
       {/* Fronteira do sistema - retângulo */}
-      <rect x={127} y={47} width={304} height={410} fill="none" stroke={corLinhaForte} strokeWidth="1" />
+      <rect x={127} y={35} width={304} height={422} fill="none" stroke={corLinhaForte} strokeWidth="1" />
 
       {/* Casos de uso */}
       {useCases.map((useCase, i) => {
@@ -107,31 +133,24 @@ function SvgCasosDeUsoDesktop({
 
             {/* Linha de «include» para Triagem */}
             {i === 5 && (
-              <>
-                <line
-                  x1={279}
-                  y1={y + 16}
-                  x2={279}
-                  y2={y + 25}
-                  stroke={corTintaEsmaecida}
-                  strokeWidth="0.5"
-                  strokeDasharray="2,2"
-                />
-                <text
-                  x={240}
-                  y={y + 32}
-                  fontSize="10px"
-                  fontWeight="400"
-                  fill={corTintaEsmaecida}
-                  style={fontMonoStyle}
-                >
-                  {rotulos.include}
-                </text>
-              </>
+              <line
+                x1={279}
+                y1={y + 16}
+                x2={279}
+                y2={y + 25}
+                stroke={corTintaEsmaecida}
+                strokeWidth="0.5"
+                strokeDasharray="2,2"
+              />
             )}
           </g>
         );
       })}
+
+      {/* Rótulo do «include», à direita das elipses */}
+      <text x={366} y={266} fontSize="10px" fontWeight="400" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {rotulos.include}
+      </text>
 
       {/* Ator: Candidato */}
       <g>
@@ -225,6 +244,12 @@ function SvgCasosDeUsoCelular({
   const corLinha = "var(--cor-linha)";
 
   const { rotulos } = etapas.casosDeUso;
+  const sistemaDeIA = traduzir(rotulos.sistemaDeIA, idioma);
+  const espaco = sistemaDeIA.indexOf(" ");
+  const nomeSistemaDeIA =
+    sistemaDeIA.length > 10 && espaco > 0
+      ? [sistemaDeIA.slice(0, espaco), sistemaDeIA.slice(espaco + 1)]
+      : [sistemaDeIA];
 
   const useCases = [
     rotulos.realizarLogin,
@@ -270,20 +295,18 @@ function SvgCasosDeUsoCelular({
       {/* Fronteira do sistema - retângulo */}
       <rect x={67} y={33} width={184} height={282} fill="none" stroke={corLinhaForte} strokeWidth="1" />
 
-      {/* Casos de uso - 2 colunas */}
+      {/* Casos de uso - 1 coluna */}
       {useCases.map((useCase, i) => {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        const x = 97 + col * 60;
-        const y = 50 + row * 25;
+        const x = 159;
+        const y = 48 + i * 26;
 
         return (
           <g key={i}>
             <ellipse
               cx={x}
               cy={y}
-              rx={28}
-              ry={10}
+              rx={64}
+              ry={11}
               fill={corSuperficie}
               stroke={corLinhaForte}
               strokeWidth="1"
@@ -305,15 +328,15 @@ function SvgCasosDeUsoCelular({
 
       {/* Ator: Candidato */}
       <g>
-        <circle cx={15} cy={60} r={3} fill={corTinta} />
-        <line x1={15} y1={63} x2={15} y2={75} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={8} y1={70} x2={22} y2={70} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={15} y1={75} x2={6} y2={85} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={15} y1={75} x2={24} y2={85} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={24} y1={87} x2={67} y2={60} stroke={corTintaEsmaecida} strokeWidth="0.5" />
+        <circle cx={33} cy={60} r={3} fill={corTinta} />
+        <line x1={33} y1={63} x2={33} y2={75} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={26} y1={70} x2={40} y2={70} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={33} y1={75} x2={24} y2={85} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={33} y1={75} x2={42} y2={85} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={42} y1={87} x2={67} y2={60} stroke={corTintaEsmaecida} strokeWidth="0.5" />
 
         <text
-          x={15}
+          x={33}
           y={102}
           fontSize="10px"
           fontWeight="400"
@@ -349,15 +372,15 @@ function SvgCasosDeUsoCelular({
 
       {/* Ator: Sistema de IA */}
       <g>
-        <circle cx={15} cy={180} r={3} fill={corTinta} />
-        <line x1={15} y1={183} x2={15} y2={195} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={8} y1={190} x2={22} y2={190} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={15} y1={195} x2={6} y2={205} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={15} y1={195} x2={24} y2={205} stroke={corTinta} strokeWidth="0.5" />
-        <line x1={24} y1={207} x2={67} y2={180} stroke={corTintaEsmaecida} strokeWidth="0.5" />
+        <circle cx={33} cy={180} r={3} fill={corTinta} />
+        <line x1={33} y1={183} x2={33} y2={195} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={26} y1={190} x2={40} y2={190} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={33} y1={195} x2={24} y2={205} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={33} y1={195} x2={42} y2={205} stroke={corTinta} strokeWidth="0.5" />
+        <line x1={42} y1={207} x2={67} y2={180} stroke={corTintaEsmaecida} strokeWidth="0.5" />
 
         <text
-          x={15}
+          x={33}
           y={222}
           fontSize="10px"
           fontWeight="400"
@@ -365,7 +388,11 @@ function SvgCasosDeUsoCelular({
           fill={corTinta}
           style={fontMonoStyle}
         >
-          {traduzir(rotulos.sistemaDeIA, idioma)}
+          {nomeSistemaDeIA.map((linha, i) => (
+            <tspan key={linha} x={33} dy={i === 0 ? 0 : 12}>
+              {linha}
+            </tspan>
+          ))}
         </text>
       </g>
     </svg>
@@ -422,65 +449,78 @@ function SvgSequenciaDesktop({
 
       {/* Atores/participantes */}
       {[
-        { x: 60, label: rotulos.desenvolvedor },
-        { x: 155, label: rotulos.github },
-        { x: 280, label: rotulos.githubActions, isStatic: true },
-        { x: 430, label: rotulos.testes },
-      ].map((actor, i) => (
-        <g key={i}>
-          {/* Caixa */}
-          <rect x={actor.x - 50} y={40} width={100} height={40} fill="var(--cor-superficie)" stroke={corLinhaForte} strokeWidth="1" />
-          <text
-            x={actor.x}
-            y={65}
-            fontSize="10px"
-            fontWeight="500"
-            textAnchor="middle"
-            fill={corTinta}
-            style={fontSansStyle}
-          >
-            {typeof actor.label === "string" ? actor.label : traduzir(actor.label, idioma)}
-          </text>
+        { x: 60, w: 100, label: rotulos.desenvolvedor },
+        { x: 185, w: 130, label: rotulos.github },
+        { x: 320, w: 120, label: rotulos.githubActions },
+        { x: 470, w: 160, label: rotulos.testes, comDetalhe: true },
+      ].map((actor, i) => {
+        const nome = typeof actor.label === "string" ? actor.label : traduzir(actor.label, idioma);
+        const linhas = actor.comDetalhe ? linhasComDetalhe(nome, false) : [nome];
 
-          {/* Linha de vida */}
-          <line x1={actor.x} y1={80} x2={actor.x} y2={450} stroke={corTintaEsmaecida} strokeWidth="0.5" strokeDasharray="2,2" />
-        </g>
-      ))}
+        return (
+          <g key={i}>
+            {/* Caixa */}
+            <rect x={actor.x - actor.w / 2} y={40} width={actor.w} height={40} fill="var(--cor-superficie)" stroke={corLinhaForte} strokeWidth="1" />
+            <text
+              x={actor.x}
+              y={linhas.length > 1 ? 57 : 65}
+              fontSize="10px"
+              fontWeight="500"
+              textAnchor="middle"
+              fill={corTinta}
+              style={fontSansStyle}
+            >
+              {linhas.map((linha, k) => (
+                <tspan key={linha} x={actor.x} dy={k === 0 ? 0 : 14}>
+                  {linha}
+                </tspan>
+              ))}
+            </text>
+
+            {/* Linha de vida */}
+            <line x1={actor.x} y1={80} x2={actor.x} y2={450} stroke={corTintaEsmaecida} strokeWidth="0.5" strokeDasharray="2,2" />
+          </g>
+        );
+      })}
 
       {/* Interações */}
       {/* 1. Desenvolvedor -> GitHub: push */}
-      <line x1={60} y1={120} x2={105} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
-      <text x={82} y={110} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
-        {traduzir(rotulos.pushOuPullRequest, idioma)}
+      <line x1={60} y1={120} x2={180} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={66} y={104} fontSize="9px" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {ultimasDuasPalavras(traduzir(rotulos.pushOuPullRequest, idioma)).map((linha, k) => (
+          <tspan key={linha} x={66} dy={k === 0 ? 0 : 10}>
+            {linha}
+          </tspan>
+        ))}
       </text>
 
       {/* 2. GitHub -> GitHub Actions: triggers */}
-      <line x1={155} y1={150} x2={230} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
-      <text x={192} y={140} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={185} y1={150} x2={315} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={250} y={140} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.disparaExecucao, idioma)}
       </text>
 
       {/* 3. GitHub Actions -> Testes: build */}
-      <line x1={280} y1={180} x2={380} y2={180} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
-      <text x={330} y={170} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={320} y1={180} x2={465} y2={180} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={392} y={170} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.buildETestes, idioma)}
       </text>
 
       {/* 4. Testes -> GitHub Actions: resultado */}
-      <line x1={380} y1={210} x2={280} y2={210} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
-      <text x={330} y={225} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={465} y1={210} x2={325} y2={210} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={395} y={225} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.resultado, idioma)}
       </text>
 
       {/* 5. GitHub Actions -> GitHub: status */}
-      <line x1={230} y1={240} x2={155} y2={240} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
-      <text x={192} y={255} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={315} y1={240} x2={190} y2={240} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={252} y={255} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.statusExecucao, idioma)}
       </text>
 
       {/* 6. GitHub -> Desenvolvedor: status */}
-      <line x1={105} y1={270} x2={60} y2={270} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
-      <text x={90} y={285} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={180} y1={270} x2={65} y2={270} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={122} y={285} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.statusAlteracao, idioma)}
       </text>
 
@@ -543,47 +583,66 @@ function SvgSequenciaCelular({
 
       {/* Atores/participantes - 3 no celular (GitHub + GitHub Actions combinados em um) */}
       {[
-        { x: 50, label: rotulos.desenvolvedor },
+        { x: 53, label: rotulos.desenvolvedor },
         { x: 160, label: rotulos.github },
-        { x: 270, label: rotulos.testes },
-      ].map((actor, i) => (
-        <g key={i}>
-          {/* Caixa */}
-          <rect x={actor.x - 35} y={30} width={70} height={35} fill="var(--cor-superficie)" stroke={corLinhaForte} strokeWidth="1" />
-          <text
-            x={actor.x}
-            y={52}
-            fontSize="10px"
-            fontWeight="500"
-            textAnchor="middle"
-            fill={corTinta}
-            style={fontSansStyle}
-          >
-            {typeof actor.label === "string" ? actor.label : traduzir(actor.label, idioma)}
-          </text>
+        { x: 267, label: rotulos.testes, comDetalhe: true },
+      ].map((actor, i) => {
+        const nome = typeof actor.label === "string" ? actor.label : traduzir(actor.label, idioma);
+        const linhas = actor.comDetalhe ? linhasComDetalhe(nome, true) : [nome];
 
-          {/* Linha de vida */}
-          <line x1={actor.x} y1={65} x2={actor.x} y2={320} stroke={corTintaEsmaecida} strokeWidth="0.5" strokeDasharray="2,2" />
-        </g>
-      ))}
+        return (
+          <g key={i}>
+            {/* Caixa */}
+            <rect x={actor.x - 48} y={30} width={96} height={48} fill="var(--cor-superficie)" stroke={corLinhaForte} strokeWidth="1" />
+            <text
+              x={actor.x}
+              y={linhas.length > 1 ? 45 : 57}
+              fontSize="9px"
+              fontWeight="500"
+              textAnchor="middle"
+              fill={corTinta}
+              style={fontSansStyle}
+            >
+              {linhas.map((linha, k) => (
+                <tspan key={linha} x={actor.x} dy={k === 0 ? 0 : 12.5}>
+                  {linha}
+                </tspan>
+              ))}
+            </text>
+
+            {/* Linha de vida */}
+            <line x1={actor.x} y1={78} x2={actor.x} y2={320} stroke={corTintaEsmaecida} strokeWidth="0.5" strokeDasharray="2,2" />
+          </g>
+        );
+      })}
 
       {/* Interações */}
       {/* 1. Dev -> GitHub/Actions: push */}
-      <line x1={50} y1={90} x2={125} y2={90} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
-      <text x={87} y={82} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
-        {traduzir(rotulos.pushOuPullRequest, idioma)}
+      <line x1={53} y1={106} x2={158} y2={106} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={58} y={89} fontSize="8px" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {ultimasDuasPalavras(traduzir(rotulos.pushOuPullRequest, idioma)).map((linha, k) => (
+          <tspan key={linha} x={58} dy={k === 0 ? 0 : 9}>
+            {linha}
+          </tspan>
+        ))}
       </text>
 
       {/* 2. GitHub/Actions -> Testes: build */}
-      <line x1={160} y1={120} x2={235} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
-      <text x={197} y={112} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={160} y1={130} x2={265} y2={130} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={165} y={124} fontSize="8px" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.buildETestes, idioma)}
       </text>
 
       {/* 3. Testes -> GitHub/Actions: result */}
-      <line x1={235} y1={150} x2={50} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
-      <text x={142} y={165} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={265} y1={155} x2={162} y2={155} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={165} y={170} fontSize="8px" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.resultado, idioma)}
+      </text>
+
+      {/* 4. GitHub/Actions -> Dev: status */}
+      <line x1={158} y1={190} x2={55} y2={190} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={58} y={205} fontSize="8px" textAnchor="start" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {traduzir(rotulos.statusAlteracao, idioma)}
       </text>
 
       {/* SVG marker for arrowhead */}
@@ -665,8 +724,12 @@ function SvgImplantacaoDesktop({
         <text x={270} y={125} fontSize="11px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           Nginx
         </text>
-        <text x={270} y={145} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
-          {traduzir(rotulos.nginxDesktop, idioma)}
+        <text x={270} y={141} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+          {dividirNoMeio(traduzir(rotulos.nginxDesktop, idioma)).map((linha, k) => (
+            <tspan key={linha} x={270} dy={k === 0 ? 0 : 12}>
+              {linha}
+            </tspan>
+          ))}
         </text>
 
         {/* API REST */}
@@ -682,8 +745,12 @@ function SvgImplantacaoDesktop({
       {/* Repositório (direita) */}
       <g>
         <rect x={430} y={80} width={107} height={60} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-        <text x={483} y={105} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
-          {traduzir(rotulos.repositorio, idioma)}
+        <text x={483} y={103} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+          {dividirNoMeio(traduzir(rotulos.repositorio, idioma)).map((linha, k) => (
+            <tspan key={linha} x={483} dy={k === 0 ? 0 : 14}>
+              {linha}
+            </tspan>
+          ))}
         </text>
       </g>
 
@@ -766,57 +833,63 @@ function SvgImplantacaoCelular({
 
       {/* Navegador */}
       <g>
-        <rect x={20} y={40} width={60} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-        <text x={50} y={68} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+        <rect x={12} y={40} width={64} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+        <text x={44} y={68} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           {traduzir(rotulos.navegador, idioma)}
         </text>
       </g>
 
       {/* VPS · Linux */}
       <g>
-        <rect x={100} y={30} width={200} height={280} fill={corSuperficie} stroke={corTinta} strokeWidth="2" />
-        <text x={200} y={48} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+        <rect x={108} y={30} width={192} height={215} fill={corSuperficie} stroke={corTinta} strokeWidth="2" />
+        <text x={204} y={48} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           {rotulos.vpsLinux}
         </text>
 
         {/* Nginx */}
-        <rect x={120} y={70} width={160} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-        <text x={200} y={88} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+        <rect x={124} y={70} width={160} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+        <text x={204} y={88} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           Nginx
         </text>
-        <text x={200} y={110} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        <text x={204} y={110} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
           {traduzir(rotulos.nginxCelular, idioma)}
         </text>
 
         {/* API REST */}
-        <rect x={120} y={140} width={160} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-        <text x={200} y={158} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
+        <rect x={124} y={140} width={160} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+        <text x={204} y={158} fontSize="10px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           API REST
         </text>
-        <text x={200} y={180} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        <text x={204} y={180} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
           {rotulos.apiRest}
         </text>
       </g>
 
-      {/* Repositório */}
+      {/* Repositório (fora da VPS) */}
       <g>
-        <rect x={220} y={260} width={80} height={45} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-        <text x={260} y={278} fontSize="8px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontMonoStyle}>
+        <rect x={168} y={272} width={132} height={40} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
+        <text x={234} y={296} fontSize="8px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontMonoStyle}>
           {traduzir(rotulos.repositorio, idioma)}
         </text>
       </g>
 
       {/* Setas */}
       {/* Navegador -> Nginx */}
-      <line x1={80} y1={62} x2={120} y2={92} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
-      <text x={105} y={70} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={76} y1={62} x2={124} y2={92} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={78} y={52} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
 
+      {/* Nginx -> API */}
+      <line x1={204} y1={115} x2={204} y2={140} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={212} y={132} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {rotulos.slashApi}
+      </text>
+
       {/* Repositório -> VPS */}
-      <line x1={220} y1={282} x2={280} y2={190} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
-      <text x={245} y={260} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
-        git pull
+      <line x1={234} y1={272} x2={234} y2={245} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={242} y={262} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        {rotulos.gitPull}
       </text>
 
       {/* SVG marker for arrowhead */}
