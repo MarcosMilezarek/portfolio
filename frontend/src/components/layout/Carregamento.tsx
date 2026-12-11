@@ -5,7 +5,6 @@ import { concluirCarregamento, useMovimentoReduzido } from '@/lib/movimento';
 
 export default function Carregamento() {
   const refConteiner = useRef<HTMLDivElement>(null);
-  const refBarra = useRef<HTMLDivElement>(null);
   const temMovimentoReduzido = useMovimentoReduzido();
 
   useEffect(() => {
@@ -23,36 +22,34 @@ export default function Carregamento() {
     }
 
     const conteiner = refConteiner.current;
-    const barra = refBarra.current;
 
-    if (!conteiner || !barra) return;
-
-    // Handler para animationend da barra (duração 0,6s)
-    const handleBarraAnimEnd = () => {
-      concluirCarregamento();
-    };
+    if (!conteiner) return;
 
     // Handler para animationend do contêiner (saída com opacity)
-    const handleConteinirAnimEnd = () => {
-      // Remove o elemento após a animação de saída
-      if (conteiner.parentNode) {
-        conteiner.remove();
+    // Ignora eventos que vêm de elementos filhos
+    const handleContainerAnimEnd = (e: AnimationEvent) => {
+      // Apenas processa eventos do próprio contêiner, não de filhos
+      if (e.target === conteiner) {
+        // Remove o elemento após a animação de saída
+        if (conteiner.parentNode) {
+          conteiner.remove();
+        }
       }
     };
 
-    barra.addEventListener('animationend', handleBarraAnimEnd);
-    conteiner.addEventListener('animationend', handleConteinirAnimEnd);
+    conteiner.addEventListener('animationend', handleContainerAnimEnd);
 
     // Timeout de segurança: 600ms (duração) + 250ms (duração saída) + 400ms (margem) = 1250ms
+    // Chama concluirCarregamento() além de tentar remover, como rede de segurança
     const timeoutRemocao = setTimeout(() => {
+      concluirCarregamento();
       if (conteiner.parentNode) {
         conteiner.remove();
       }
     }, 1250);
 
     return () => {
-      barra.removeEventListener('animationend', handleBarraAnimEnd);
-      conteiner.removeEventListener('animationend', handleConteinirAnimEnd);
+      conteiner.removeEventListener('animationend', handleContainerAnimEnd);
       clearTimeout(timeoutRemocao);
     };
   }, [temMovimentoReduzido]);
@@ -75,7 +72,7 @@ export default function Carregamento() {
       >
         <div className="carregamento__monograma">MM</div>
         <div className="carregamento__rodape">
-          <div className="carregamento__contador" ref={refBarra} />
+          <div className="carregamento__contador" />
           <div className="carregamento__barra" />
         </div>
       </div>

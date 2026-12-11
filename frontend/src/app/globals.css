@@ -58,27 +58,17 @@ html[data-tom-cabecalho='claro'] {
 }
 
 @theme inline {
-  --color-background: var(--cor-fundo);
-  --color-surface: var(--cor-superficie);
-  --color-border: var(--cor-linha);
-  --color-border-strong: var(--cor-linha-forte);
-  --color-text: var(--cor-tinta);
-  --color-text-muted: var(--cor-tinta-esmaecida);
-  --color-accent: var(--cor-acento);
-  --color-accent-text: var(--cor-sobre-acento);
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-linha: var(--cor-linha);
+  --color-linha-forte: var(--cor-linha-forte);
+  --color-tinta: var(--cor-tinta);
+  --color-esmaecida: var(--cor-tinta-esmaecida);
+  --color-acento: var(--cor-acento);
+  --color-sobre-acento: var(--cor-sobre-acento);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-
-  /* Tailwind classes mapping */
-  --color-bg-fundo: var(--cor-fundo);
-  --color-bg-superficie: var(--cor-superficie);
-  --color-border-linha: var(--cor-linha);
-  --color-border-linha-forte: var(--cor-linha-forte);
-  --color-text-tinta: var(--cor-tinta);
-  --color-text-esmaecida: var(--cor-tinta-esmaecida);
-  --color-bg-acento: var(--cor-acento);
-  --color-text-sobre-acento: var(--cor-sobre-acento);
 }
 
 html {
@@ -305,6 +295,10 @@ body {
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao-tom: 0ms;
+  }
+
   html {
     scroll-behavior: auto;
   }
@@ -316,8 +310,6 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-
-  --duracao-tom: 0ms;
 
   .carregamento {
     display: none;
@@ -344,17 +336,12 @@ body {
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  animation: carregamento-saida 0.25s linear 0.6s forwards;
+  animation: carregamento-saida 0.25s linear 0.6s forwards, carregamento-esconde 0s linear 4s forwards;
   visibility: visible;
 }
 
 .carregamento[aria-hidden='true'] {
   visibility: visible;
-}
-
-/* Esconde após 4 segundos como rede de segurança */
-.carregamento {
-  animation: carregamento-saida 0.25s linear 0.6s forwards, carregamento-esconde 0s linear 4s;
 }
 
 @keyframes carregamento-saida {
