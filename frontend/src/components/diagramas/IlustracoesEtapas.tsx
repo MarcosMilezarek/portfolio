@@ -183,17 +183,17 @@ function SvgCasosDeUsoDesktop({
 
       {/* Ator: Sistema de IA */}
       <g>
-        <circle cx={35} cy={240} r={5} fill={corTinta} />
-        <line x1={35} y1={245} x2={35} y2={265} stroke={corTinta} strokeWidth="1" />
-        <line x1={15} y1={255} x2={55} y2={255} stroke={corTinta} strokeWidth="1" />
-        <line x1={35} y1={265} x2={20} y2={285} stroke={corTinta} strokeWidth="1" />
-        <line x1={35} y1={265} x2={50} y2={285} stroke={corTinta} strokeWidth="1" />
+        <circle cx={50} cy={240} r={5} fill={corTinta} />
+        <line x1={50} y1={245} x2={50} y2={265} stroke={corTinta} strokeWidth="1" />
+        <line x1={30} y1={255} x2={70} y2={255} stroke={corTinta} strokeWidth="1" />
+        <line x1={50} y1={265} x2={35} y2={285} stroke={corTinta} strokeWidth="1" />
+        <line x1={50} y1={265} x2={65} y2={285} stroke={corTinta} strokeWidth="1" />
 
         {/* Linha conectando ao sistema */}
-        <line x1={55} y1={290} x2={127} y2={250} stroke={corTintaEsmaecida} strokeWidth="0.5" />
+        <line x1={70} y1={290} x2={127} y2={250} stroke={corTintaEsmaecida} strokeWidth="0.5" />
 
         <text
-          x={35}
+          x={50}
           y={310}
           fontSize="12px"
           fontWeight="400"
@@ -376,10 +376,12 @@ function SvgCasosDeUsoCelular({
 function SvgSequenciaDesktop({
   tituloId,
   descricaoId,
+  markerId,
   idioma,
 }: {
   tituloId: string;
   descricaoId: string;
+  markerId: string;
   idioma: Idioma;
 }) {
   const corFundo = "var(--cor-fundo)";
@@ -420,20 +422,21 @@ function SvgSequenciaDesktop({
 
       {/* Atores/participantes */}
       {[
-        { x: 70, label: rotulos.desenvolvedor },
-        { x: 165, label: rotulos.github },
-        { x: 290, label: rotulos.githubActions, isStatic: true },
-        { x: 450, label: rotulos.testes },
+        { x: 60, label: rotulos.desenvolvedor },
+        { x: 155, label: rotulos.github },
+        { x: 280, label: rotulos.githubActions, isStatic: true },
+        { x: 430, label: rotulos.testes },
       ].map((actor, i) => (
         <g key={i}>
           {/* Caixa */}
-          <rect x={actor.x - 55} y={40} width={110} height={40} fill="var(--cor-superficie)" stroke={corLinhaForte} strokeWidth="1" />
+          <rect x={actor.x - 50} y={40} width={100} height={40} fill="var(--cor-superficie)" stroke={corLinhaForte} strokeWidth="1" />
           <text
             x={actor.x}
             y={65}
             fontSize="10px"
             fontWeight="500"
             textAnchor="middle"
+            textLength={actor.x === 430 ? "90" : undefined}
             fill={corTinta}
             style={fontSansStyle}
           >
@@ -447,44 +450,44 @@ function SvgSequenciaDesktop({
 
       {/* Interações */}
       {/* 1. Desenvolvedor -> GitHub: push */}
-      <line x1={70} y1={120} x2={110} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd="url(#arrowhead-sequencia)" />
-      <text x={90} y={110} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={60} y1={120} x2={105} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={82} y={110} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.pushOuPullRequest, idioma)}
       </text>
 
       {/* 2. GitHub -> GitHub Actions: triggers */}
-      <line x1={165} y1={150} x2={235} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd="url(#arrowhead-sequencia)" />
-      <text x={200} y={140} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={155} y1={150} x2={230} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={192} y={140} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.disparaExecucao, idioma)}
       </text>
 
       {/* 3. GitHub Actions -> Testes: build */}
-      <line x1={290} y1={180} x2={395} y2={180} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd="url(#arrowhead-sequencia)" />
-      <text x={340} y={170} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={280} y1={180} x2={380} y2={180} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
+      <text x={330} y={170} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.buildETestes, idioma)}
       </text>
 
       {/* 4. Testes -> GitHub Actions: resultado */}
-      <line x1={395} y1={210} x2={290} y2={210} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd="url(#arrowhead-sequencia)" />
-      <text x={340} y={225} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={380} y1={210} x2={280} y2={210} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={330} y={225} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.resultado, idioma)}
       </text>
 
       {/* 5. GitHub Actions -> GitHub: status */}
-      <line x1={235} y1={240} x2={165} y2={240} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd="url(#arrowhead-sequencia)" />
-      <text x={200} y={255} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      <line x1={230} y1={240} x2={155} y2={240} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
+      <text x={192} y={255} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.statusExecucao, idioma)}
       </text>
 
       {/* 6. GitHub -> Desenvolvedor: status */}
-      <line x1={110} y1={270} x2={70} y2={270} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd="url(#arrowhead-sequencia)" />
+      <line x1={105} y1={270} x2={60} y2={270} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
       <text x={90} y={285} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.statusAlteracao, idioma)}
       </text>
 
       {/* SVG marker for arrowhead */}
       <defs>
-        <marker id="arrowhead-sequencia" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+        <marker id={markerId} markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
           <polygon points="0 0, 10 3, 0 6" fill={corTintaEsmaecida} />
         </marker>
       </defs>
@@ -495,10 +498,12 @@ function SvgSequenciaDesktop({
 function SvgSequenciaCelular({
   tituloId,
   descricaoId,
+  markerId,
   idioma,
 }: {
   tituloId: string;
   descricaoId: string;
+  markerId: string;
   idioma: Idioma;
 }) {
   const corFundo = "var(--cor-fundo)";
@@ -565,22 +570,29 @@ function SvgSequenciaCelular({
 
       {/* Interações */}
       {/* 1. Dev -> GitHub/Actions: push */}
-      <line x1={50} y1={90} x2={125} y2={90} stroke={corTintaEsmaecida} strokeWidth="1" />
+      <line x1={50} y1={90} x2={125} y2={90} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={87} y={82} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.pushOuPullRequest, idioma).substring(0, 10)}
       </text>
 
       {/* 2. GitHub/Actions -> Testes: build */}
-      <line x1={160} y1={120} x2={235} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" />
+      <line x1={160} y1={120} x2={235} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={197} y={112} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.buildETestes, idioma).substring(0, 8)}
       </text>
 
       {/* 3. Testes -> GitHub/Actions: result */}
-      <line x1={235} y1={150} x2={50} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" />
+      <line x1={235} y1={150} x2={50} y2={150} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
       <text x={142} y={165} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.resultado, idioma)}
       </text>
+
+      {/* SVG marker for arrowhead */}
+      <defs>
+        <marker id={markerId} markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 10 3, 0 6" fill={corTintaEsmaecida} />
+        </marker>
+      </defs>
     </svg>
   );
 }
@@ -589,10 +601,12 @@ function SvgSequenciaCelular({
 function SvgImplantacaoDesktop({
   tituloId,
   descricaoId,
+  markerId,
   idioma,
 }: {
   tituloId: string;
   descricaoId: string;
+  markerId: string;
   idioma: Idioma;
 }) {
   const corFundo = "var(--cor-fundo)";
@@ -652,7 +666,7 @@ function SvgImplantacaoDesktop({
         <text x={270} y={125} fontSize="11px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           Nginx
         </text>
-        <text x={270} y={145} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        <text x={270} y={145} fontSize="8px" fontWeight="400" textAnchor="middle" textLength="170" fill={corTintaEsmaecida} style={fontMonoStyle}>
           {traduzir(rotulos.nginxDesktop, idioma)}
         </text>
 
@@ -676,26 +690,26 @@ function SvgImplantacaoDesktop({
 
       {/* Setas */}
       {/* Navegador -> Nginx (HTTPS) */}
-      <line x1={103} y1={110} x2={175} y2={130} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd="url(#arrowhead)" />
+      <line x1={103} y1={110} x2={175} y2={130} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={135} y={100} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
 
       {/* Nginx -> API (/api) */}
-      <line x1={270} y1={170} x2={270} y2={200} stroke={corTintaEsmaecida} strokeWidth="1" />
+      <line x1={270} y1={170} x2={270} y2={200} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={310} y={190} fontSize="10px" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.slashApi}
       </text>
 
       {/* Repositório -> VPS (git pull) */}
-      <line x1={430} y1={110} x2={365} y2={110} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" />
+      <line x1={430} y1={110} x2={365} y2={110} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
       <text x={395} y={100} fontSize="10px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.gitPull}
       </text>
 
       {/* SVG marker for arrowhead */}
       <defs>
-        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+        <marker id={markerId} markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
           <polygon points="0 0, 10 3, 0 6" fill={corTintaEsmaecida} />
         </marker>
       </defs>
@@ -706,10 +720,12 @@ function SvgImplantacaoDesktop({
 function SvgImplantacaoCelular({
   tituloId,
   descricaoId,
+  markerId,
   idioma,
 }: {
   tituloId: string;
   descricaoId: string;
+  markerId: string;
   idioma: Idioma;
 }) {
   const corFundo = "var(--cor-fundo)";
@@ -793,16 +809,23 @@ function SvgImplantacaoCelular({
 
       {/* Setas */}
       {/* Navegador -> Nginx */}
-      <line x1={80} y1={62} x2={120} y2={92} stroke={corTintaEsmaecida} strokeWidth="1" />
+      <line x1={80} y1={62} x2={120} y2={92} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={105} y={70} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {rotulos.https}
       </text>
 
       {/* Repositório -> VPS */}
-      <line x1={220} y1={282} x2={280} y2={190} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" />
+      <line x1={220} y1={282} x2={280} y2={190} stroke={corTintaEsmaecida} strokeWidth="1" strokeDasharray="2,2" markerEnd={`url(#${markerId})`} />
       <text x={245} y={260} fontSize="8px" fill={corTintaEsmaecida} style={fontMonoStyle}>
         git pull
       </text>
+
+      {/* SVG marker for arrowhead */}
+      <defs>
+        <marker id={markerId} markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+          <polygon points="0 0, 10 3, 0 6" fill={corTintaEsmaecida} />
+        </marker>
+      </defs>
     </svg>
   );
 }
@@ -813,6 +836,8 @@ export default function IlustracaoEtapa({ etapa, idioma, className = "" }: Ilust
   const descricaoIdDesktop = `${baseId}_descricao_desktop`;
   const tituloIdCelular = `${baseId}_titulo_celular`;
   const descricaoIdCelular = `${baseId}_descricao_celular`;
+  const markerIdSequencia = `${baseId}_arrowhead_sequencia`;
+  const markerIdImplantacao = `${baseId}_arrowhead_implantacao`;
 
   if (etapa === 2) {
     return <DiagramaArquiteturaTeamUp idioma={idioma} className={className} />;
@@ -836,10 +861,10 @@ export default function IlustracaoEtapa({ etapa, idioma, className = "" }: Ilust
     return (
       <figure className={className}>
         <div className="hidden lg:block">
-          <SvgSequenciaDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} idioma={idioma} />
+          <SvgSequenciaDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} markerId={markerIdSequencia} idioma={idioma} />
         </div>
         <div className="lg:hidden">
-          <SvgSequenciaCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} idioma={idioma} />
+          <SvgSequenciaCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} markerId={markerIdSequencia} idioma={idioma} />
         </div>
         <figcaption className="sr-only">{traduzir(etapas.sequencia.legenda, idioma)}</figcaption>
       </figure>
@@ -850,10 +875,10 @@ export default function IlustracaoEtapa({ etapa, idioma, className = "" }: Ilust
     return (
       <figure className={className}>
         <div className="hidden lg:block">
-          <SvgImplantacaoDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} idioma={idioma} />
+          <SvgImplantacaoDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} markerId={markerIdImplantacao} idioma={idioma} />
         </div>
         <div className="lg:hidden">
-          <SvgImplantacaoCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} idioma={idioma} />
+          <SvgImplantacaoCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} markerId={markerIdImplantacao} idioma={idioma} />
         </div>
         <figcaption className="sr-only">{traduzir(etapas.implantacao.legenda, idioma)}</figcaption>
       </figure>
