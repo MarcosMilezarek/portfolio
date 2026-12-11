@@ -1,109 +1,105 @@
 import type { Traduzido } from "@/lib/idioma";
 
-export interface Ancora {
-  id: string;
-  textoPt: string;
-  textoEn: string;
-}
+export const ANCORAS = {
+  inicio: "inicio",
+  sobre: "sobre",
+  projetos: "projetos",
+  comoTrabalho: "como-trabalho",
+  oQueVem: "o-que-vem",
+  trajetoria: "trajetoria",
+  perguntas: "perguntas",
+  contato: "contato",
+} as const;
 
 export interface ItemNavegacao {
-  id: string;
-  textoPt: string;
-  textoEn: string;
+  id: "inicio" | "projetos" | "sobre" | "contato";
+  rotulo: Traduzido<string>;
   ancora: string;
 }
 
 export interface Contato {
-  id: string;
-  textoPt: string;
-  textoEn: string;
+  id: "email" | "whatsapp" | "linkedin" | "github";
+  rotulo: string;
+  textoVisivel: string;
+  href: string;
+  externo: boolean;
   rotuloMono?: Traduzido<string>;
-  url?: string;
-  texto?: string;
 }
-
-export const ANCORAS: Ancora[] = [
-  { id: "inicio", textoPt: "Início", textoEn: "Home" },
-  { id: "projetos", textoPt: "Projetos", textoEn: "Projects" },
-  { id: "sobre", textoPt: "Sobre", textoEn: "About" },
-  { id: "contato", textoPt: "Contato", textoEn: "Contact" },
-];
 
 export const itens: ItemNavegacao[] = [
   {
     id: "inicio",
-    textoPt: "Início",
-    textoEn: "Home",
-    ancora: "inicio",
+    rotulo: { pt: "Início", en: "Home" },
+    ancora: ANCORAS.inicio,
   },
   {
     id: "projetos",
-    textoPt: "Projetos",
-    textoEn: "Projects",
-    ancora: "projetos",
+    rotulo: { pt: "Projetos", en: "Projects" },
+    ancora: ANCORAS.projetos,
   },
   {
     id: "sobre",
-    textoPt: "Sobre",
-    textoEn: "About",
-    ancora: "sobre",
+    rotulo: { pt: "Sobre", en: "About" },
+    ancora: ANCORAS.sobre,
   },
   {
     id: "contato",
-    textoPt: "Contato",
-    textoEn: "Contact",
-    ancora: "contato",
+    rotulo: { pt: "Contato", en: "Contact" },
+    ancora: ANCORAS.contato,
   },
 ];
 
 export const contatos: Contato[] = [
   {
     id: "email",
-    textoPt: "E-mail",
-    textoEn: "Email",
+    rotulo: "Email",
+    textoVisivel: "marcosmilezarek@gmail.com",
+    href: "mailto:marcosmilezarek@gmail.com",
+    externo: false,
     rotuloMono: { pt: "E-mail", en: "EMAIL" },
-    url: "mailto:marcosmilezarek@gmail.com",
-    texto: "marcosmilezarek@gmail.com",
   },
   {
     id: "whatsapp",
-    textoPt: "WhatsApp",
-    textoEn: "WhatsApp",
+    rotulo: "WhatsApp",
+    textoVisivel: "WhatsApp",
+    href: "https://wa.me/5554981613303",
+    externo: true,
     rotuloMono: { pt: "WhatsApp", en: "WHATSAPP" },
-    url: "https://wa.me/5554981613303",
-    texto: "WhatsApp",
   },
   {
     id: "linkedin",
-    textoPt: "LinkedIn",
-    textoEn: "LinkedIn",
+    rotulo: "LinkedIn",
+    textoVisivel: "linkedin.com/in/marcosmilezarek",
+    href: "https://www.linkedin.com/in/marcosmilezarek",
+    externo: true,
     rotuloMono: { pt: "LinkedIn", en: "LINKEDIN" },
-    url: "https://www.linkedin.com/in/marcosmilezarek",
-    texto: "linkedin.com/in/marcosmilezarek",
   },
   {
     id: "github",
-    textoPt: "GitHub",
-    textoEn: "GitHub",
+    rotulo: "GitHub",
+    textoVisivel: "github.com/MarcosMilezarek",
+    href: "https://github.com/MarcosMilezarek",
+    externo: true,
     rotuloMono: { pt: "GitHub", en: "GITHUB" },
-    url: "https://github.com/MarcosMilezarek",
-    texto: "github.com/MarcosMilezarek",
   },
 ];
 
 export const textosCabecalho: Traduzido<{
+  logoAcessivel: string;
   menu: string;
   fechar: string;
   vamosCconversar: string;
   disponivel: string;
 }> = {
   pt: {
+    logoAcessivel: "Marcos Milezarek - Ir para a página inicial",
     menu: "MENU",
     fechar: "Fechar",
     vamosCconversar: "Vamos conversar",
     disponivel: "Disponível para vagas e freelas",
   },
   en: {
+    logoAcessivel: "Marcos Milezarek - Go to home page",
     menu: "MENU",
     fechar: "Close",
     vamosCconversar: "Let's talk",

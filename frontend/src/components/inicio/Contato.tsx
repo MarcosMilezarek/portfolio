@@ -36,23 +36,23 @@ export default function Contato({ idioma }: ContatoProps) {
             {contatos.map((contato, index) => (
               <a
                 key={contato.id}
-                href={contato.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={contato.href}
+                target={contato.externo ? "_blank" : undefined}
+                rel={contato.externo ? "noopener noreferrer" : undefined}
                 className={`flex gap-6 items-center py-[22px] border-t border-linha ${
                   index === contatos.length - 1 ? "border-b" : ""
                 }`}
               >
                 {/* Label */}
                 <div className="w-[140px] flex-shrink-0">
-                  <p className="t-mono-rotulo text-esmaecida">
+                  <p className="rotulo text-esmaecida">
                     {contato.rotuloMono && traduzir(contato.rotuloMono, idioma)}
                   </p>
                 </div>
 
                 {/* Text */}
                 <p className="flex-1 min-w-0 t-titulo-l text-tinta">
-                  {contato.texto}
+                  {contato.textoVisivel}
                 </p>
 
                 {/* Arrow icon */}
@@ -154,22 +154,22 @@ export default function Contato({ idioma }: ContatoProps) {
           {contatos.map((contato, index) => (
             <a
               key={contato.id}
-              href={contato.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={contato.href}
+              target={contato.externo ? "_blank" : undefined}
+              rel={contato.externo ? "noopener noreferrer" : undefined}
               className={`flex flex-col gap-1 py-[14px] border-t border-linha ${
                 index === contatos.length - 1 ? "border-b" : ""
               }`}
             >
               {/* Label */}
-              <p className="t-mono-rotulo text-esmaecida">
+              <p className="rotulo text-esmaecida">
                 {contato.rotuloMono && traduzir(contato.rotuloMono, idioma)}
               </p>
 
               {/* Text with arrow */}
               <div className="flex gap-3 items-center">
                 <p className="flex-1 min-w-0 t-corpo-m text-tinta break-words">
-                  {contato.texto}
+                  {contato.textoVisivel}
                 </p>
 
                 <svg
