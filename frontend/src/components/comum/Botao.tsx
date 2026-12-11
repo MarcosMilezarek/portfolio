@@ -38,7 +38,7 @@ export function Botao({
   quadrado = variante === "principal",
   href,
   externo = href
-    ? href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("wa.me")
+    ? href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("wa.me") || href.startsWith("/portfolio/")
     : false,
   download = false,
   onClick,
@@ -46,8 +46,8 @@ export function Botao({
   className = "",
   "aria-label": ariaLabel,
 }: BotaoProps) {
-  const isInternal = href && !externo;
-  const isExternal = href && externo;
+  const isInternal = href && !externo && !download;
+  const isExternal = href && (externo || download);
 
   const baseClasses = "inline-flex items-center justify-center gap-2 font-medium rounded-none transition-colors";
 

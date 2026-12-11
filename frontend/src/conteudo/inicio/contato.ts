@@ -1,6 +1,16 @@
-import type { ItemVisual } from "@/lib/idioma";
+import type { ItemVisual, Traduzido } from "@/lib/idioma";
 
 export const contato = {
+  titulo: {
+    pt: "Vamos conversar.",
+    en: "Let's talk.",
+  } as const satisfies Traduzido<string>,
+  textosBotao: {
+    escrever: {
+      pt: "Escrever por e-mail",
+      en: "Send an email",
+    },
+  } as const,
   curriculo: {
     arquivo: null,
     rotuloIndisponivel: {
