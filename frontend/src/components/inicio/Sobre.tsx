@@ -57,8 +57,8 @@ export default function Sobre({ idioma }: SobreProps) {
                   index === sobre.topicos.length - 1 ? "border-b" : ""
                 }`}
               >
-                {/* Valor - shrink naturalmente no desktop */}
-                <div className="flex-shrink-0">
+                {/* Valor - largura fluida no desktop com quebra de linha */}
+                <div className="flex-1 min-w-0 lg:flex-none lg:w-[40%] lg:max-w-xs">
                   <p className="t-valor text-tinta">
                     {traduzir(topico.valor, idioma)}
                   </p>
