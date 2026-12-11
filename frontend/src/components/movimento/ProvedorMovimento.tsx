@@ -22,7 +22,10 @@ interface ContextoMovimento {
   pausarRolagem: () => void;
   retomarRolagem: () => void;
   irAoTopo: () => void;
+  rolarAte: (alvo: HTMLElement) => void;
 }
+
+const DESLOCAMENTO_CABECALHO = 64; /* estimado */
 
 const ContextoMovimentoComponent = createContext<ContextoMovimento | undefined>(
   undefined
@@ -150,10 +153,22 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
     }
   };
 
+  const rolarAte = (alvo: HTMLElement) => {
+    if (lenisRef.current && !movimentoReduzido()) {
+      lenisRef.current.scrollTo(alvo, { offset: -DESLOCAMENTO_CABECALHO });
+    } else {
+      window.scrollTo(
+        0,
+        alvo.getBoundingClientRect().top + window.scrollY - DESLOCAMENTO_CABECALHO
+      );
+    }
+  };
+
   const valor: ContextoMovimento = {
     pausarRolagem,
     retomarRolagem,
     irAoTopo,
+    rolarAte,
   };
 
   return (
