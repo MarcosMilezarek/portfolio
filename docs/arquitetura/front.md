@@ -32,15 +32,15 @@ Outros: raios `0` e `2px` (`rounded-none`, `rounded-sm`); borda fina de 1 px; se
 Breakpoints: base é celular (360); `md` 768; `lg` 1024 é onde o layout vira o de desktop (1440 é a largura de projeto). Não há frame em largura intermediária: entre 768 e 1023 vale o layout de celular com mais folga.
 
 Fontes (`src/app/fontes.ts`, via `next/font/google`, `display: 'swap'`, subconjunto `latin`):
-- `montserrat`: variável `--font-montserrat`, pesos 400, 500 e 600. Títulos e corpo.
-- `jetbrainsMono`: variável `--font-jetbrains`, peso 400 (e 500 se um frame pedir). Rótulos, contador, faixa e MENU.
-- `@theme inline` liga `--font-sans` e `--font-mono` a elas. Nenhuma outra família; nenhum resquício de Geist.
+- `geist`: variável `--font-geist`, pesos 400, 500 e 600. Títulos e corpo.
+- `geistMono`: variável `--font-geist-mono`, pesos 400 e 500. Rótulos, contador, faixa, MENU e botões mono.
+- `@theme inline` liga `--font-sans` e `--font-mono` a elas. Nenhuma outra família.
 
 Escala tipográfica: utilitários semânticos (`@utility` no CSS), cada um com tamanho, entrelinha, peso e espaçamento de letras, e já com a versão de celular abaixo de `lg`. Evita repetir par de classes em cada componente.
 
 | Utilitário | Desktop | Celular | Peso | Letras |
 |---|---|---|---|---|
-| `t-hero` | 96/92 | 44/44 | 500 | -3% |
+| `t-hero` | 96/92 | 44/44 | 500 | -2% |
 | `t-display-l` | 72/72 | 40/42 | 500 | |
 | `t-display-m` | 48/52 | 32/36 | 500 | |
 | `t-titulo-l` | 28/34 | 20/26 | 500 | |
@@ -55,9 +55,9 @@ Escala tipográfica: utilitários semânticos (`@utility` no CSS), cada um com t
 | `rotulo-s` | 11/14, caixa alta | igual | mono 400 | +6% |
 | `contador` | 14/20 | igual | mono 400 | |
 | `contador-grande` | 64/64 | igual | mono 400 | |
-| `t-logo` | 22, SemiBold 600 | igual | 600 | -4% |
+| `t-logo` | 22, SemiBold 600 | igual | 600 | -3% |
 
-`rotulo` é a classe do rótulo mono `[TIPO] / [SETOR]`: JetBrains Mono, caixa alta, cor `text-esmaecida` por padrão (variante com tinta cheia por `text-tinta`). Ajuste fino de uma seção (tamanho que o frame mostra diferente) segue o frame.
+`rotulo` é a classe do rótulo mono `[TIPO] / [SETOR]`: Geist Mono, caixa alta, cor `text-esmaecida` por padrão (variante com tinta cheia por `text-tinta`). Ajuste fino de uma seção (tamanho que o frame mostra diferente) segue o frame.
 
 Regras gerais em `globals.css`:
 - foco visível global e `scrollbar-gutter: stable` em `html` (a barra reservada reduz a área visível: a "borda direita da janela" do retrato de Ada, §5.1, é a de `documentElement.clientWidth`, não a de `innerWidth`);
@@ -168,7 +168,7 @@ Textos de `navegacao.ts` (PT, EN): Início, Projetos, Sobre, Contato (Home, Proj
 
 - `<footer data-tom="escuro" class="tom-escuro">`, fora do `<main>`, no layout raiz, depois da página.
 - Três colunas (celular: pilha): Navegação (os mesmos itens de `navegacao.ts`), Contato (e-mail, WhatsApp, LinkedIn, GitHub, mesmos rótulos e destinos do menu; o WhatsApp não foi redesenhado no Figma, segue o estilo das linhas vizinhas), Idioma (`AlternadorIdioma`, alvos de 44 px). Linha de crédito "© 2026 Marcos Milezarek · Erechim/RS" (EN: "Erechim, Brazil"). Sem formulário, campo, newsletter nem número escrito (RF-42, CA-42).
-- "Milezarek" em Montserrat Medium, letras -4%, tamanho `clamp(70px, 20vw, 288px)`, texto real (nome acessível, CA-41), dentro de um contêiner com `overflow: clip` e altura de cerca de três quartos da linha, de modo que a parte de baixo das letras é cortada pela borda inferior da janela. É exceção deliberada ao teto de Display; o corte não gera rolagem horizontal (CA-83).
+- "Milezarek" em Geist Medium, letras -3%, tamanho `clamp(70px, 20vw, 288px)`, texto real (nome acessível, CA-41), dentro de um contêiner com `overflow: clip` e altura de cerca de três quartos da linha, de modo que a parte de baixo das letras é cortada pela borda inferior da janela. É exceção deliberada ao teto de Display; o corte não gera rolagem horizontal (CA-83).
 - Textos próprios em `conteudo/rodape.ts`; links e contatos importados de `navegacao.ts`.
 
 ## §5 Página inicial
@@ -360,7 +360,7 @@ Contrato de desenho:
 - `<svg role="img" aria-labelledby="<id>-t <id>-d">` com `<title id>` e `<desc id>` (ids por `useId()`); título e descrição de `conteudo/` (CA-26, CA-90).
 - Duas variantes no DOM, alternadas por classe (`hidden lg:block` e `lg:hidden`), cada uma com o seu `viewBox`: desktop `0 0 560 480`, celular `0 0 320 330`. Largura de 100% do contêiner, altura automática, legível em 360 px. A variante oculta (`display: none`) sai da árvore de acessibilidade.
 - Cores só por variáveis do tema, para funcionar nos dois tons: caixas com `fill: var(--cor-superficie)` e `stroke: var(--cor-linha-forte)`, painel com `stroke: var(--cor-linha)`, relações e setas em `var(--cor-tinta-esmaecida)` (setas de mensagem em `currentColor`), caixa principal com traço de 2 px em `currentColor`. Nenhum acento (verde sobre claro dá 2,6:1) e nenhuma cor fixa.
-- Texto do SVG: Montserrat Medium 14/18 (celular 12/16, caixas pequenas 11/14) para nomes e JetBrains Mono 11/14 para subtítulos de caixa, rótulos de seta e atores; título do diagrama em `rotulo-s`.
+- Texto do SVG: Geist Medium 14/18 (celular 12/16, caixas pequenas 11/14) para nomes e Geist Mono 11/14 para subtítulos de caixa, rótulos de seta e atores; título do diagrama em `rotulo-s`.
 - Cada diagrama mostra os elementos nomeados em "Textos dos diagramas": casos de uso (atores Candidato, RH e Sistema de IA, casos e a relação include da triagem); arquitetura (portal do candidato e painel do RH em React, API em Java 21 e Spring Boot, banco MySQL, armazenamento de arquivos, serviço de IA via OpenRouter, serviço de notificação em tempo real, HTTPS); sequência (desenvolvedor, GitHub, GitHub Actions, testes JUnit 5, Mockito e MockMvc, mensagens e retorno do status); implantação (navegador, VPS própria com Linux, Nginx servindo o front-end React e repassando `/api`, API REST em Java 21 e Spring Boot, repositório que atualiza a VPS por `git pull`). A implantação não cita Docker (o TeamUp não o usa), nem serviço de sistema, nem banco local sem acesso externo: o repositório público não sustenta esses dois detalhes, e só se mostra o que o RF-57 e a documentação pública do TeamUp sustentam (Nginx e `git pull`). O componente `49:1621` do Figma ainda pode mostrar a caixa do MySQL e o rótulo de serviço de sistema: vale este texto.
 - Usos: etapas de Como eu trabalho (§5.4, onde a figura da etapa 2 é o diagrama de arquitetura) e seção Arquitetura do caso TeamUp (§6, `diagrama: 'arquitetura-teamup'`). A seção Arquitetura do caso não teve rodada no Figma (o frame ainda mostra um espaço reservado): vale o requisito, com o desenho e os textos do mesmo diagrama da Biblioteca.
 
