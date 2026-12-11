@@ -22,8 +22,8 @@
   --curva-tom: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Font variables */
-  --font-sans: var(--font-montserrat);
-  --font-mono: var(--font-jetbrains);
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
 }
 
 /* Light theme colors */
@@ -94,12 +94,12 @@ body {
 
 /* Typography Utilities */
 
-/* t-hero: 96/92 desktop, 44/44 mobile, 500 weight, -3% letter spacing */
+/* t-hero: 96/92 desktop, 44/44 mobile, 500 weight, -2% letter spacing */
 .t-hero {
   font-size: clamp(44px, 10vw, 96px);
   line-height: 1;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 @media (max-width: 1023px) {
@@ -263,11 +263,11 @@ body {
   font-weight: 400;
 }
 
-/* t-logo: 22px, 600 weight, -4% letter spacing */
+/* t-logo: 22px, 600 weight, -3% letter spacing */
 .t-logo {
   font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
 /* Global Focus Styles */
@@ -372,7 +372,7 @@ html[data-carregamento='fim'] .carregamento {
   font-weight: 600;
   line-height: 1;
   color: var(--cor-tinta);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   margin-bottom: auto;
 }
 

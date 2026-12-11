@@ -94,10 +94,10 @@ export default function Rodape({ idioma }: RodapeProps) {
         <p
           style={{
             fontSize: "clamp(70px, 20vw, 288px)",
-            letterSpacing: "-0.04em",
+            letterSpacing: "-0.03em",
             fontWeight: 500,
             lineHeight: 1,
-            fontFamily: "var(--font-montserrat)",
+            fontFamily: "var(--font-sans)",
           }}
         >
           {assinatura}
