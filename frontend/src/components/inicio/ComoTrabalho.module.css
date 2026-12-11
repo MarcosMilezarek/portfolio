@@ -8,6 +8,11 @@
 
 .faixa {
   block-size: 100%;
+  transform: translateY(calc(-100% * var(--etapa, 0)));
+}
+
+.faixa[data-animar] {
+  transition: transform var(--dur-longa) var(--curva-movimento);
 }
 
 .painel {
