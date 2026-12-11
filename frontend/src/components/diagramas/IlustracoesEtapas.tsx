@@ -436,7 +436,6 @@ function SvgSequenciaDesktop({
             fontSize="10px"
             fontWeight="500"
             textAnchor="middle"
-            textLength={actor.x === 430 ? "90" : undefined}
             fill={corTinta}
             style={fontSansStyle}
           >
@@ -572,13 +571,13 @@ function SvgSequenciaCelular({
       {/* 1. Dev -> GitHub/Actions: push */}
       <line x1={50} y1={90} x2={125} y2={90} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={87} y={82} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
-        {traduzir(rotulos.pushOuPullRequest, idioma).substring(0, 10)}
+        {traduzir(rotulos.pushOuPullRequest, idioma)}
       </text>
 
       {/* 2. GitHub/Actions -> Testes: build */}
       <line x1={160} y1={120} x2={235} y2={120} stroke={corTintaEsmaecida} strokeWidth="1" markerEnd={`url(#${markerId})`} />
       <text x={197} y={112} fontSize="9px" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
-        {traduzir(rotulos.buildETestes, idioma).substring(0, 8)}
+        {traduzir(rotulos.buildETestes, idioma)}
       </text>
 
       {/* 3. Testes -> GitHub/Actions: result */}
@@ -666,7 +665,7 @@ function SvgImplantacaoDesktop({
         <text x={270} y={125} fontSize="11px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
           Nginx
         </text>
-        <text x={270} y={145} fontSize="8px" fontWeight="400" textAnchor="middle" textLength="170" fill={corTintaEsmaecida} style={fontMonoStyle}>
+        <text x={270} y={145} fontSize="8px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
           {traduzir(rotulos.nginxDesktop, idioma)}
         </text>
 
@@ -836,8 +835,10 @@ export default function IlustracaoEtapa({ etapa, idioma, className = "" }: Ilust
   const descricaoIdDesktop = `${baseId}_descricao_desktop`;
   const tituloIdCelular = `${baseId}_titulo_celular`;
   const descricaoIdCelular = `${baseId}_descricao_celular`;
-  const markerIdSequencia = `${baseId}_arrowhead_sequencia`;
-  const markerIdImplantacao = `${baseId}_arrowhead_implantacao`;
+  const markerIdSequenciaDesktop = `${baseId}_arrowhead_sequencia_desktop`;
+  const markerIdSequenciaCelular = `${baseId}_arrowhead_sequencia_celular`;
+  const markerIdImplantacaoDesktop = `${baseId}_arrowhead_implantacao_desktop`;
+  const markerIdImplantacaoCelular = `${baseId}_arrowhead_implantacao_celular`;
 
   if (etapa === 2) {
     return <DiagramaArquiteturaTeamUp idioma={idioma} className={className} />;
@@ -861,10 +862,10 @@ export default function IlustracaoEtapa({ etapa, idioma, className = "" }: Ilust
     return (
       <figure className={className}>
         <div className="hidden lg:block">
-          <SvgSequenciaDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} markerId={markerIdSequencia} idioma={idioma} />
+          <SvgSequenciaDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} markerId={markerIdSequenciaDesktop} idioma={idioma} />
         </div>
         <div className="lg:hidden">
-          <SvgSequenciaCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} markerId={markerIdSequencia} idioma={idioma} />
+          <SvgSequenciaCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} markerId={markerIdSequenciaCelular} idioma={idioma} />
         </div>
         <figcaption className="sr-only">{traduzir(etapas.sequencia.legenda, idioma)}</figcaption>
       </figure>
@@ -875,10 +876,10 @@ export default function IlustracaoEtapa({ etapa, idioma, className = "" }: Ilust
     return (
       <figure className={className}>
         <div className="hidden lg:block">
-          <SvgImplantacaoDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} markerId={markerIdImplantacao} idioma={idioma} />
+          <SvgImplantacaoDesktop tituloId={tituloIdDesktop} descricaoId={descricaoIdDesktop} markerId={markerIdImplantacaoDesktop} idioma={idioma} />
         </div>
         <div className="lg:hidden">
-          <SvgImplantacaoCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} markerId={markerIdImplantacao} idioma={idioma} />
+          <SvgImplantacaoCelular tituloId={tituloIdCelular} descricaoId={descricaoIdCelular} markerId={markerIdImplantacaoCelular} idioma={idioma} />
         </div>
         <figcaption className="sr-only">{traduzir(etapas.implantacao.legenda, idioma)}</figcaption>
       </figure>

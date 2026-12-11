@@ -76,7 +76,7 @@ function SvgDesktop({
 
       {/* Portal do Candidato */}
       <rect x={23} y={169} width={140} height={72} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
-      <text x={93} y={199} fontSize="14px" fontWeight="500" textAnchor="middle" textLength="120" fill={corTinta} style={fontSansStyle}>
+      <text x={93} y={199} fontSize="14px" fontWeight="500" textAnchor="middle" fill={corTinta} style={fontSansStyle}>
         {traduzir(rotulos.portalCandidato, idioma)}
       </text>
       <text
@@ -154,15 +154,19 @@ function SvgDesktop({
       <rect x={380} y={167} width={160} height={80} fill={corSuperficie} stroke={corLinhaForte} strokeWidth="1" />
       <text
         x={460}
-        y={203}
+        y={197}
         fontSize="14px"
         fontWeight="500"
         textAnchor="middle"
-        textLength="140"
         fill={corTinta}
         style={fontSansStyle}
       >
-        {traduzir(rotulos.armazenamentoArquivos, idioma)}
+        <tspan x={460} dy="0">
+          {idioma === 'pt' ? 'Armazenamento' : 'File'}
+        </tspan>
+        <tspan x={460} dy="16">
+          {idioma === 'pt' ? 'de arquivos' : 'storage'}
+        </tspan>
       </text>
 
       {/* Serviço de IA */}
@@ -196,11 +200,11 @@ function SvgDesktop({
         {traduzir(rotulos.servicoNotificacao, idioma)}
       </text>
       <text
-        x={360}
-        y={320}
+        x={460}
+        y={431}
         fontSize="11px"
         fontWeight="400"
-        textAnchor="end"
+        textAnchor="middle"
         fill={corTintaEsmaecida}
         style={fontMonoStyle}
       >
@@ -230,8 +234,8 @@ function SvgDesktop({
         {rotulos.https}
       </text>
 
-      {/* Rótulo Tempo real */}
-      <text x={440} y={350} fontSize="11px" fontWeight="400" textAnchor="middle" fill={corTintaEsmaecida} style={fontMonoStyle}>
+      {/* Rótulo Tempo real da ligação */}
+      <text x={360} y={345} fontSize="11px" fontWeight="400" textAnchor="end" fill={corTintaEsmaecida} style={fontMonoStyle}>
         {traduzir(rotulos.tempoReal, idioma)}
       </text>
     </svg>
