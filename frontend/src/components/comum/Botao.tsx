@@ -72,7 +72,7 @@ export function Botao({
       <span aria-hidden="true" className="w-5 h-5" />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-6 right-6 flex items-center justify-end [transition:transform_var(--dur-media)_var(--curva-movimento)] group-hover:-translate-x-full group-focus-visible:-translate-x-full"
+        className="pointer-events-none absolute inset-y-0 left-6 right-6 flex items-center justify-end [transition:transform_var(--dur-media)_var(--curva-movimento)] group-hover:-translate-x-[calc(100%-1.25rem)] group-focus-visible:-translate-x-[calc(100%-1.25rem)]"
       >
         <QuadradoSvg />
       </span>

@@ -314,6 +314,7 @@ body {
     --dur-menu-icone: 0ms;
     --dur-zoom: 0ms;
     --duracao-tom: 0ms;
+    --escala-zoom: 1;
   }
 
   html {

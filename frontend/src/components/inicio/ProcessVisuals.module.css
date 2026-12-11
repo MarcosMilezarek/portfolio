@@ -194,6 +194,3 @@
   border-left: var(--stroke) solid currentColor;
   transform: translateX(-50%) rotate(45deg);
 }
-
-.deploy {
-}

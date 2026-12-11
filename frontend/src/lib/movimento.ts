@@ -149,6 +149,11 @@ export function revelarItens(): () => void {
   );
 
   itens.forEach((item) => {
+    const caixa = item.getBoundingClientRect();
+    if (caixa.top < window.innerHeight && caixa.bottom > 0) {
+      item.dataset.revelarEstado = 'visivel';
+      return;
+    }
     item.dataset.revelarEstado = 'oculto';
     observador.observe(item);
   });
