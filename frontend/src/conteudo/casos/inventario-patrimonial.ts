@@ -13,10 +13,12 @@ export const inventarioPatrimonial: Caso = {
   },
   moldura: "notebook",
   topo: {
-    reservado: true,
-    rotulo: {
-      pt: "Print da página inicial do Inventário Patrimonial: a enviar",
-      en: "Asset Inventory home page print: to be sent",
+    arquivo: "/imagens/capas/inventario-patrimonial.webp",
+    largura: 1448,
+    altura: 1086,
+    alt: {
+      pt: "Mockup do Inventário Patrimonial em notebook sobre uma mesa, com a tela verde anunciando que o sistema está chegando",
+      en: "Asset Inventory mockup on a laptop on a desk, with a green screen announcing the system is coming",
     },
   },
   problema: {

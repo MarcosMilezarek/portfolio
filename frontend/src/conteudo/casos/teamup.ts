@@ -10,12 +10,12 @@ export const teamup: Caso = {
   },
   moldura: "notebook",
   topo: {
-    arquivo: "/imagens/teamup/inicio-rh-vagas-desktop.png",
-    largura: 1920,
-    altura: 1290,
+    arquivo: "/imagens/capas/teamup.webp",
+    largura: 1536,
+    altura: 1024,
     alt: {
-      pt: "Página inicial do TeamUp no painel do RH: lista de vagas com local, data de publicação e status, abas de filtro, campo de busca e botão Nova vaga.",
-      en: "TeamUp home page in the HR dashboard: list of openings with location, publication date and status, filter tabs, search field and a New opening button.",
+      pt: "Mockup do TeamUp em notebook e celular: painel de vagas do RH e lista de vagas abertas para candidatos",
+      en: "TeamUp mockup on laptop and phone: HR openings dashboard and list of open positions for candidates",
     },
   },
   problema: {

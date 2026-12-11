@@ -101,7 +101,17 @@ export default function Projetos({ idioma }: ProjetosProps) {
                 />
 
                 {/* Thumbnail */}
-                <div className="bg-superficie border border-dashed border-linha-forte h-12 w-24 shrink-0" />
+                <div className="relative bg-superficie border border-linha h-12 w-24 shrink-0 overflow-hidden">
+                  {"arquivo" in projeto.print && (
+                    <Image
+                      src={caminhoPublico(projeto.print.arquivo)}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      className="object-cover"
+                    />
+                  )}
+                </div>
 
                 {/* Text */}
                 <div className="flex flex-col gap-1 flex-1 min-w-0">

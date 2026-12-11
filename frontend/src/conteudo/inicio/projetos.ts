@@ -48,21 +48,12 @@ const destaques: Destaque[] = [
     },
     moldura: "notebook",
     print: {
-      arquivo: "/imagens/teamup/inicio-rh-vagas-desktop.png",
-      largura: 1920,
-      altura: 1290,
+      arquivo: "/imagens/capas/teamup.webp",
+      largura: 1536,
+      altura: 1024,
       alt: {
-        pt: "Print da página inicial do TeamUp: painel de vagas do RH com lista de posições abertas",
-        en: "TeamUp home page print: HR openings dashboard with list of open positions",
-      },
-    },
-    telaSobreposta: {
-      arquivo: "/imagens/teamup/inicio-vagas-celular.png",
-      largura: 1170,
-      altura: 2532,
-      alt: {
-        pt: "Print de uma vaga aberta no TeamUp em dispositivo móvel",
-        en: "TeamUp job opening print on mobile device",
+        pt: "Mockup do TeamUp em notebook e celular: painel de vagas do RH e lista de vagas abertas para candidatos",
+        en: "TeamUp mockup on laptop and phone: HR openings dashboard and list of open positions for candidates",
       },
     },
   },
@@ -86,10 +77,12 @@ const destaques: Destaque[] = [
     },
     moldura: "notebook",
     print: {
-      reservado: true,
-      rotulo: {
-        pt: "Print da página inicial do Inventário Patrimonial: a enviar",
-        en: "Asset Inventory home page print: to be sent",
+      arquivo: "/imagens/capas/inventario-patrimonial.webp",
+      largura: 1448,
+      altura: 1086,
+      alt: {
+        pt: "Mockup do Inventário Patrimonial em notebook sobre uma mesa, com a tela verde anunciando que o sistema está chegando",
+        en: "Asset Inventory mockup on a laptop on a desk, with a green screen announcing the system is coming",
       },
     },
   },
@@ -111,12 +104,14 @@ const destaques: Destaque[] = [
       pt: "Ver caso",
       en: "View case",
     },
-    moldura: "celular",
+    moldura: "notebook",
     print: {
-      reservado: true,
-      rotulo: {
-        pt: "Print da página inicial da Gestão de Gastos: a enviar",
-        en: "Family Expense Management home page print: to be sent",
+      arquivo: "/imagens/capas/gestao-de-gastos.webp",
+      largura: 1448,
+      altura: 1086,
+      alt: {
+        pt: "Mockup da Gestão de Gastos em notebook e celular: tela inicial com saldo da conta conjunta e aporte do mês de cada pessoa",
+        en: "Family Expense Management mockup on laptop and phone: home screen with joint account balance and each person's monthly contribution",
       },
     },
   },

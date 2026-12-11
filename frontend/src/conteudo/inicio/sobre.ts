@@ -1,5 +1,5 @@
 import type { Traduzido } from "@/lib/idioma";
-import type { ItemVisual } from "@/lib/idioma";
+import type { ImagemArquivo } from "@/lib/idioma";
 
 export type Topico = {
   valor: Traduzido<string>;
@@ -54,14 +54,12 @@ export const sobre = {
     },
   ] as const,
   foto: {
-    reservado: true,
-    rotulo: {
-      pt: "Foto do Marcos: a enviar",
-      en: "Photo of Marcos: to be sent",
+    arquivo: "/imagens/marcos.webp",
+    largura: 900,
+    altura: 1125,
+    alt: {
+      pt: "Retrato de Marcos Milezarek de terno azul-marinho sobre fundo escuro",
+      en: "Portrait of Marcos Milezarek in a navy suit against a dark background",
     },
-    detalhe: {
-      pt: "Espaço reservado, formato retrato",
-      en: "Reserved space, portrait format",
-    },
-  } as const satisfies ItemVisual,
+  } as const satisfies ImagemArquivo,
 };

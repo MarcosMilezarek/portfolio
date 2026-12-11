@@ -26,12 +26,14 @@ export const gestaoDeGastos: Caso = {
     pt: "Sistema mobile first para um casal controlar contas individuais e conjunta, com a divisão das despesas proporcional à renda.",
     en: "Mobile-first system for a couple to manage individual and joint accounts, with expenses split in proportion to income.",
   },
-  moldura: "celular",
+  moldura: "notebook",
   topo: {
-    reservado: true,
-    rotulo: {
-      pt: "Print da página inicial da Gestão de Gastos: a enviar",
-      en: "Family Expense Management home page print: to be sent",
+    arquivo: "/imagens/capas/gestao-de-gastos.webp",
+    largura: 1448,
+    altura: 1086,
+    alt: {
+      pt: "Mockup da Gestão de Gastos em notebook e celular: tela inicial com saldo da conta conjunta e aporte do mês de cada pessoa",
+      en: "Family Expense Management mockup on laptop and phone: home screen with joint account balance and each person's monthly contribution",
     },
   },
   problema: {

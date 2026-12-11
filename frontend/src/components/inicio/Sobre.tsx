@@ -1,10 +1,22 @@
+import Image from "next/image";
 import type { Idioma } from "@/lib/idioma";
-import { traduzir } from "@/lib/idioma";
+import { caminhoPublico, traduzir } from "@/lib/idioma";
 import { sobre } from "@/conteudo/inicio/sobre";
-import { EspacoReservado } from "@/components/comum/EspacoReservado";
 
 interface SobreProps {
   idioma: Idioma;
+}
+
+function Foto({ idioma, className }: SobreProps & { className: string }) {
+  return (
+    <Image
+      src={caminhoPublico(sobre.foto.arquivo)}
+      alt={traduzir(sobre.foto.alt, idioma)}
+      width={sobre.foto.largura}
+      height={sobre.foto.altura}
+      className={`object-cover ${className}`}
+    />
+  );
 }
 
 export default function Sobre({ idioma }: SobreProps) {
@@ -20,11 +32,7 @@ export default function Sobre({ idioma }: SobreProps) {
       <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-20 items-start">
         {/* Foto: desktop left, mobile top-right next to title */}
         <div className="flex-shrink-0 lg:order-1 hidden lg:block">
-          <EspacoReservado
-            rotulo={traduzir(sobre.foto.rotulo, idioma)}
-            detalhe={traduzir(sobre.foto.detalhe, idioma)}
-            className="w-[360px] h-[480px]"
-          />
+          <Foto idioma={idioma} className="w-[360px] h-[480px]" />
         </div>
 
         {/* Conteúdo: desktop right, mobile all */}
@@ -40,11 +48,7 @@ export default function Sobre({ idioma }: SobreProps) {
             </h2>
 
             <div className="flex-shrink-0 mt-2 lg:hidden">
-              <EspacoReservado
-                rotulo={traduzir(sobre.foto.rotulo, idioma)}
-                detalhe={traduzir(sobre.foto.detalhe, idioma)}
-                className="w-[100px] h-[140px]"
-              />
+              <Foto idioma={idioma} className="w-[100px] h-[140px]" />
             </div>
           </div>
 
