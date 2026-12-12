@@ -64,17 +64,17 @@ export default function Trajetoria({ idioma }: TrajetoriaProps) {
                     >
                       {entrada.ativa ? (
                         // Cheio
-                        <div className="w-2.5 h-2.5 md:w-[10px] md:h-[10px] bg-tinta rounded-sm" />
+                        <div className="w-2.5 h-2.5 md:w-[10px] md:h-[10px] bg-acento-texto rounded-sm" />
                       ) : (
                         // Vazado
-                        <div className="w-2.5 h-2.5 md:w-[10px] md:h-[10px] border border-tinta rounded-sm" />
+                        <div className="w-2.5 h-2.5 md:w-[10px] md:h-[10px] border border-acento-texto rounded-sm" />
                       )}
                     </div>
 
                     {/* Conteúdo */}
                     <div className="flex-1 min-w-0">
                       {/* Período */}
-                      <p className="text-sm font-mono text-esmaecida uppercase tracking-[0.56px] mb-2">
+                      <p className="text-sm font-mono text-acento-texto uppercase tracking-[0.56px] mb-2">
                         {traduzir(entrada.periodo, idioma)}
                       </p>
 
