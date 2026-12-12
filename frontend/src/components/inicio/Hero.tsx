@@ -1,7 +1,11 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import type { Idioma } from "@/lib/idioma";
 import { traduzir, caminhoPublico } from "@/lib/idioma";
 import { Botao } from "@/components/comum/Botao";
+import { paralaxeHorizontal } from "@/lib/movimento";
 import { hero } from "@/conteudo/inicio/hero";
 
 interface HeroProps {
@@ -9,6 +13,14 @@ interface HeroProps {
 }
 
 export default function Hero({ idioma }: HeroProps) {
+  const secaoRef = useRef<HTMLElement>(null);
+  const retratoRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!secaoRef.current || !retratoRef.current) return;
+    return paralaxeHorizontal(retratoRef.current, secaoRef.current);
+  }, []);
+
   const frase = traduzir(hero.frase, idioma);
   const cargoLocal = traduzir(hero.cargoLocal, idioma);
   const botaoEntrar = traduzir(hero.botoes.entrarEmContato, idioma);
@@ -23,14 +35,15 @@ export default function Hero({ idioma }: HeroProps) {
 
   return (
     <section
+      ref={secaoRef}
       id="inicio"
       data-tom="escuro"
       className="tom-escuro bg-fundo text-tinta relative min-h-screen flex flex-col"
       aria-labelledby="titulo-inicio"
     >
       {/* Desktop portrait - positioned at right edge of viewport */}
-      <div data-retrato className="hidden lg:block absolute right-0 top-0 bottom-0 w-auto h-full overflow-hidden">
-        <div className="h-full flex items-end">
+      <div data-retrato className="hidden lg:block absolute right-0 xl:right-[4vw] top-0 bottom-0 w-auto h-full overflow-hidden">
+        <div ref={retratoRef} className="h-full flex items-end">
           <Image
             src={caminhoPublico(hero.imagem.arquivo)}
             alt={alt}
@@ -43,7 +56,7 @@ export default function Hero({ idioma }: HeroProps) {
       </div>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col justify-center px-5 md:px-16 py-20 relative z-10">
+      <div className="flex-1 flex flex-col justify-center px-5 md:px-16 xl:pl-[calc(4rem+5vw)] py-20 relative z-10">
         <div className="flex flex-col gap-8 max-w-2xl">
           <h1
             id="titulo-inicio"

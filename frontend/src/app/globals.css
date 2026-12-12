@@ -11,6 +11,7 @@
   --cor-tinta-esmaecida: #9C9C9A;
   --cor-acento: #18A957;
   --cor-sobre-acento: #0B140E;
+  --cor-acento-texto: var(--cor-acento);
 
   /* Header colors (dark theme default) */
   --cab-fundo: #121213;
@@ -26,9 +27,15 @@
   --deslocamento-revelar: 24px; /* estimado */
   --dur-menu-icone: 250ms; /* medido */
   --curva-menu-icone: ease-out; /* medido */
-  --dur-zoom: 500ms; /* medido */
-  --curva-zoom: ease-out; /* medido */
-  --escala-zoom: 1.05; /* medido */
+  --dur-zoom: 400ms;
+  --curva-zoom: ease-out;
+  --escala-zoom: 1.03;
+  --dur-traco: 400ms;
+  --curva-traco: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-marcador: 200ms;
+  --curva-marcador: ease-out;
+  --escala-marcador-inicial: 0.6;
+  --deslocamento-paralaxe: 12px;
   --duracao-tom: var(--dur-curta);
   --curva-tom: var(--curva-movimento);
 
@@ -47,6 +54,8 @@
   --cor-tinta-esmaecida: #5A5A5E;
   --cor-acento: #18A957;
   --cor-sobre-acento: #0B140E;
+  /* Mesmo verde, escurecido para manter contraste AA sobre o fundo claro */
+  --cor-acento-texto: color-mix(in srgb, var(--cor-acento) 62%, black);
 }
 
 /* Explicit dark theme */
@@ -59,6 +68,7 @@
   --cor-tinta-esmaecida: #9C9C9A;
   --cor-acento: #18A957;
   --cor-sobre-acento: #0B140E;
+  --cor-acento-texto: var(--cor-acento);
 }
 
 /* Header color swap for light theme */
@@ -77,6 +87,7 @@ html[data-tom-cabecalho='claro'] {
   --color-esmaecida: var(--cor-tinta-esmaecida);
   --color-acento: var(--cor-acento);
   --color-sobre-acento: var(--cor-sobre-acento);
+  --color-acento-texto: var(--cor-acento-texto);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -313,6 +324,9 @@ body {
     --atraso-escalonado: 0ms;
     --dur-menu-icone: 0ms;
     --dur-zoom: 0ms;
+    --dur-traco: 0ms;
+    --dur-marcador: 0ms;
+    --deslocamento-paralaxe: 0px;
     --duracao-tom: 0ms;
     --escala-zoom: 1;
   }
