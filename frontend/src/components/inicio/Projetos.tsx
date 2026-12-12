@@ -183,7 +183,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
                         src={caminhoPublico(projeto.print.arquivo)}
                         alt={traduzir(projeto.print.alt, idioma)}
                         fill
-                        className="object-cover object-top [transition:transform_var(--dur-zoom)_var(--curva-zoom)] group-hover:scale-[var(--escala-zoom)] group-focus-visible:scale-[var(--escala-zoom)]"
+                        className="object-cover object-top [transition:scale_var(--dur-zoom)_var(--curva-zoom)] will-change-[scale] group-hover:scale-[var(--escala-zoom)] group-focus-visible:scale-[var(--escala-zoom)]"
                       />
                     ) : (
                       <>

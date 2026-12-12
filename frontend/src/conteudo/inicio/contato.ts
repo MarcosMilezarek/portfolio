@@ -12,7 +12,7 @@ export const contato = {
     },
   } as const,
   curriculo: {
-    arquivo: null,
+    arquivo: "/curriculo/Marcos-Milezarek-Curriculo.pdf",
     rotuloIndisponivel: {
       pt: "Currículo em PDF: em breve",
       en: "Resume PDF: coming soon",

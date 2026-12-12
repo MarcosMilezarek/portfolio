@@ -33,10 +33,10 @@ export default function OQueVem({ idioma }: OQueVemProps) {
               key={index}
               data-revelar-item
               style={{ "--i": index } as CSSProperties}
-              className="border-t border-linha pt-7 flex flex-col gap-4"
+              className="relative border-t border-linha pt-7 flex flex-col gap-4 before:absolute before:-top-px before:left-0 before:h-0.5 before:w-10 before:bg-acento-texto"
             >
               {/* Rótulo */}
-              <p className="rotulo text-esmaecida">
+              <p className="rotulo text-acento-texto">
                 {traduzir(item.rotulo, idioma)}
               </p>
 
