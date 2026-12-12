@@ -9,7 +9,7 @@ type BotaoProps = {
   quadrado?: boolean;
   href?: string;
   externo?: boolean;
-  download?: boolean;
+  download?: boolean | string;
   onClick?: () => void;
   children?: ReactNode;
   className?: string;

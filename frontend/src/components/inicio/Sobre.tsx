@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Idioma } from "@/lib/idioma";
 import { caminhoPublico, traduzir } from "@/lib/idioma";
 import { sobre } from "@/conteudo/inicio/sobre";
+import { iconesSobre } from "./IconesSobre";
 
 interface SobreProps {
   idioma: Idioma;
@@ -31,10 +32,10 @@ export default function Sobre({ idioma }: SobreProps) {
       className="tom-claro bg-fundo text-tinta py-32 px-5 lg:px-16 min-h-screen"
       aria-labelledby="titulo-sobre"
     >
-      <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-20 items-start">
+      <div className="max-w-6xl mx-auto flex flex-col lg:flex-row gap-6 lg:gap-14 items-start lg:items-center">
         {/* Foto: desktop left, mobile top-right next to title */}
         <div className="flex-shrink-0 lg:order-1 hidden lg:block">
-          <Foto idioma={idioma} className="w-[360px] h-[480px]" />
+          <Foto idioma={idioma} className="w-[320px] h-[400px]" />
         </div>
 
         {/* Conteúdo: desktop right, mobile all */}
@@ -54,32 +55,34 @@ export default function Sobre({ idioma }: SobreProps) {
             </div>
           </div>
 
-          {/* Tópicos com colunas fluidas */}
+          {/* Tópicos: ícone, título e descrição em uma linha no desktop */}
           <ul className="space-y-0">
-            {sobre.topicos.map((topico, index) => (
-              <li
-                key={index}
-                data-revelar-item
-                style={{ "--i": index } as CSSProperties}
-                className={`flex flex-col lg:flex-row gap-2 lg:gap-8 py-6 lg:py-7 border-t border-linha ${
-                  index === sobre.topicos.length - 1 ? "border-b" : ""
-                }`}
-              >
-                {/* Valor - largura fluida no desktop com quebra de linha */}
-                <div className="flex-1 min-w-0 lg:flex-none lg:w-[40%] lg:max-w-xs">
-                  <p className="t-valor text-tinta">
+            {sobre.topicos.map((topico, index) => {
+              const Icone = iconesSobre[index];
+
+              return (
+                <li
+                  key={index}
+                  data-revelar-item
+                  style={{ "--i": index } as CSSProperties}
+                  className={`relative grid grid-cols-[2rem_minmax(0,1fr)] lg:grid-cols-[2.5rem_minmax(0,1fr)_13rem] items-center gap-x-4 lg:gap-x-6 gap-y-2 py-6 lg:py-10 border-t border-linha before:absolute before:-top-px before:left-0 before:h-0.5 before:w-10 before:bg-acento-texto before:origin-left before:[scale:1_1] before:[transition:scale_var(--dur-traco)_var(--curva-traco)_calc(var(--i,0)*var(--atraso-escalonado))] data-[revelar-estado=oculto]:before:[scale:0_1] ${
+                    index === sobre.topicos.length - 1 ? "border-b" : ""
+                  }`}
+                >
+                  {Icone && (
+                    <Icone className="size-8 lg:size-10 text-acento-texto" />
+                  )}
+
+                  <p className="t-valor text-tinta min-w-0">
                     {traduzir(topico.valor, idioma)}
                   </p>
-                </div>
 
-                {/* Detalhes - cresce para preencher */}
-                <div className="flex-1 min-w-0">
-                  <p className="t-corpo-s text-esmaecida">
+                  <p className="t-corpo-s text-esmaecida min-w-0 col-start-2 lg:col-start-auto">
                     {traduzir(topico.detalhes, idioma)}
                   </p>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

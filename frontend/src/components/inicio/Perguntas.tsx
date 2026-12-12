@@ -67,12 +67,14 @@ export default function Perguntas({ idioma }: PerguntasProps) {
                         >
                           <div
                             className={`flex-shrink-0 size-2.5 mt-1.5 ${
-                              abertos[indice] ? "bg-acento" : "hidden"
+                              abertos[indice]
+                                ? "bg-acento transition-[opacity,scale] duration-[var(--dur-marcador)] ease-[var(--curva-marcador)] starting:opacity-0 starting:scale-[var(--escala-marcador-inicial)]"
+                                : "hidden"
                             }`}
                             aria-hidden="true"
                           />
                           <div
-                            className={`flex-shrink-0 size-2.5 mt-1.5 ${
+                            className={`flex-shrink-0 size-2.5 mt-1.5 border border-linha-forte transition-colors duration-[var(--dur-curta)] ease-[var(--curva-movimento)] group-hover:border-acento-texto group-focus-visible:border-acento-texto ${
                               abertos[indice] ? "hidden" : ""
                             }`}
                             aria-hidden="true"
@@ -86,7 +88,7 @@ export default function Perguntas({ idioma }: PerguntasProps) {
                             {traduzir(pergunta.titulo, idioma)}
                           </span>
 
-                          <div className="flex-shrink-0 mt-1 size-4">
+                          <div className="flex-shrink-0 mt-1 size-4 text-acento-texto">
                             <svg
                               className="w-full h-full"
                               viewBox="0 0 16 16"
