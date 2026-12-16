@@ -9,7 +9,9 @@ import { aguardarCarregamento, paralaxeHorizontal, usePodeAnimar } from "@/lib/m
 import { motion } from "motion/react";
 import AnimatedGradient from "@/components/ui/animated-gradient";
 import { SlideUpText, type SlideUpTextRef } from "@/components/ui/slide-up-text";
+import { Marquee } from "@/components/ui/marquee";
 import { hero } from "@/conteudo/inicio/hero";
+import { logosTecnologias } from "./LogosTecnologias";
 
 interface HeroProps {
   idioma: Idioma;
@@ -77,6 +79,7 @@ export default function Hero({ idioma }: HeroProps) {
   const botaoEntrar = traduzir(hero.botoes.entrarEmContato, idioma);
   const botaoVer = traduzir(hero.botoes.verProjetos, idioma);
   const alt = traduzir(hero.imagem.alt, idioma);
+  const rotuloTecnologias = traduzir(hero.rotuloTecnologias, idioma);
 
   // Calcular altura mantendo a proporção do arquivo: 974 × 1400
   const larguraMobile = 184;
@@ -180,11 +183,36 @@ export default function Hero({ idioma }: HeroProps) {
         atraso={0.36}
         deslocamento={0}
         duracao={0.5}
-        className="border-t border-linha px-5 md:px-16 py-4 md:py-6 mt-auto relative z-[5] bg-fundo/85"
+        className="border-t border-linha py-4 md:py-6 mt-auto relative z-[5] bg-fundo/85 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-tinta"
       >
-        <p className="rotulo text-esmaecida">
-          {hero.stack}
-        </p>
+        <Marquee
+          duration={40}
+          direction="left"
+          fade
+          fadeAmount={10}
+          pauseOnHover
+          rotuloLista={rotuloTecnologias}
+          role="group"
+          aria-label={rotuloTecnologias}
+          tabIndex={0}
+          className="text-esmaecida"
+        >
+          {hero.tecnologias.map(({ nome, logo }) => {
+            const Logo = logo ? logosTecnologias[logo] : null;
+            return (
+              <li key={nome} title={nome} className="flex items-center pr-12">
+                {Logo ? (
+                  <>
+                    <Logo className="h-6 md:h-7 w-auto" />
+                    <span className="sr-only">{nome}</span>
+                  </>
+                ) : (
+                  <span className="t-titulo-m">{nome}</span>
+                )}
+              </li>
+            );
+          })}
+        </Marquee>
       </Entrada>
     </section>
   );
