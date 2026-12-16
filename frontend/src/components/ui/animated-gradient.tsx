@@ -13,9 +13,6 @@ const PatternShapes: Record<PatternShape, number> = {
 };
 
 interface GradientParams {
-  color1: string;
-  color2: string;
-  color3: string;
   rotation: number;
   proportion: number;
   scale: number;
@@ -29,11 +26,8 @@ interface GradientParams {
   shapeSize: number;
 }
 
-// Preset Mist do registro, com o acento do projeto no lugar do rosa.
+// Preset Mist do registro; as cores vêm dos tokens do tema (fundo e paleta secundária).
 const MIST: GradientParams = {
-  color1: "#050505",
-  color2: "#18A957",
-  color3: "#050505",
   rotation: 0,
   proportion: 33,
   scale: 0.48,
@@ -69,6 +63,13 @@ export default function AnimatedGradient({
     if (!container) return;
 
     const params: GradientParams = { ...MIST, speed: speed ?? MIST.speed };
+
+    // Cores lidas dos tokens no contêiner (tom da seção). Valor vazio ou ilegível: não
+    // desenha e o fundo da seção continua visível.
+    const estilo = getComputedStyle(container);
+    const fundo = estilo.getPropertyValue("--cor-fundo").trim();
+    const mancha = estilo.getPropertyValue("--paleta-secundaria").trim();
+    if (!corLegivel(fundo) || !corLegivel(mancha)) return;
 
     // O canvas nasce aqui (e não no JSX) para que cada montagem tenha um contexto novo,
     // já que um contexto liberado não volta a servir ao mesmo elemento.
@@ -174,9 +175,9 @@ export default function AnimatedGradient({
 
     const pixelRatio = Math.min(window.devicePixelRatio || 1, PIXEL_RATIO_MAX);
     const ritmo = (params.speed / 100) * 5;
-    const c1 = hexToRgba(params.color1);
-    const c2 = hexToRgba(params.color2);
-    const c3 = hexToRgba(params.color3);
+    const c1 = hexToRgba(fundo);
+    const c2 = hexToRgba(mancha);
+    const c3 = hexToRgba(fundo);
 
     // Tempo do degradê em segundos; só avança enquanto o laço roda.
     let decorrido = 0;
@@ -283,6 +284,10 @@ export default function AnimatedGradient({
       }}
     />
   );
+}
+
+function corLegivel(cor: string): boolean {
+  return /^(#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(.+\)|hsla?\(.+\))$/i.test(cor);
 }
 
 function hexToRgba(hex: string): [number, number, number, number] {
