@@ -180,7 +180,7 @@ export default function Hero({ idioma }: HeroProps) {
         atraso={0.36}
         deslocamento={0}
         duracao={0.5}
-        className="border-t border-linha px-5 md:px-16 py-4 md:py-6 mt-auto"
+        className="border-t border-linha px-5 md:px-16 py-4 md:py-6 mt-auto relative z-10 bg-fundo/85"
       >
         <p className="rotulo text-esmaecida">
           {hero.stack}
