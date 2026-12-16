@@ -3,7 +3,7 @@
   aspect-ratio: 4 / 5;
   justify-self: end;
   overflow: hidden;
-  border: 1px solid var(--cor-linha, #c9c9c4);
+  border: 1px solid var(--cor-linha);
 }
 
 .faixa {
@@ -16,11 +16,11 @@
 }
 
 .painel {
-  --accent: var(--cor-acento, #18a957);
+  --accent: var(--cor-acento-texto);
   --visual-frame-radius: 0.03125em;
-  --fundo-painel: #e6ebe3;
-  --tinta-painel: #16261c;
-  --fundo-placa: #f4f6ee;
+  --fundo-painel: color-mix(in srgb, var(--paleta-secundaria) 15%, var(--paleta-claro));
+  --tinta-painel: var(--paleta-preto);
+  --fundo-placa: var(--paleta-branco);
   --linha-painel: color-mix(in srgb, currentColor 15%, transparent);
   --trama: linear-gradient(to right, var(--linha-painel) 1px, transparent 1px),
     linear-gradient(to bottom, var(--linha-painel) 1px, transparent 1px);
@@ -73,7 +73,7 @@
   border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
   border-radius: 2px;
   background: var(--fundo-placa);
-  box-shadow: 0 1.2rem 2.6rem color-mix(in srgb, #080e0a 24%, transparent);
+  box-shadow: 0 1.2rem 2.6rem color-mix(in srgb, var(--paleta-preto) 24%, transparent);
 }
 
 .placa::before,
@@ -97,9 +97,10 @@
 }
 
 .painel[data-painel-etapa="02"] {
-  --fundo-painel: #252e28;
-  --tinta-painel: #e0eae1;
-  --fundo-placa: #17221b;
+  --fundo-painel: var(--paleta-preto);
+  --accent: var(--paleta-destaque);
+  --tinta-painel: var(--paleta-branco);
+  --fundo-placa: color-mix(in srgb, var(--paleta-secundaria) 35%, var(--paleta-preto));
   --trama: radial-gradient(circle, var(--linha-painel) 1px, transparent 1.5px);
 }
 
@@ -113,9 +114,9 @@
 }
 
 .painel[data-painel-etapa="03"] {
-  --fundo-painel: #d4e1d8;
-  --tinta-painel: #172d22;
-  --fundo-placa: #ecf4eb;
+  --fundo-painel: color-mix(in srgb, var(--paleta-destaque) 30%, var(--paleta-claro));
+  --tinta-painel: var(--paleta-preto);
+  --fundo-placa: var(--paleta-branco);
 }
 
 .painel[data-painel-etapa="03"] .placa {
@@ -136,9 +137,10 @@
 }
 
 .painel[data-painel-etapa="04"] {
-  --fundo-painel: #14251e;
-  --tinta-painel: #e7f1e9;
-  --fundo-placa: #1c3027;
+  --fundo-painel: var(--paleta-secundaria);
+  --accent: var(--paleta-destaque);
+  --tinta-painel: var(--paleta-branco);
+  --fundo-placa: var(--paleta-preto);
 }
 
 .painel[data-painel-etapa="04"] .placa::before,
