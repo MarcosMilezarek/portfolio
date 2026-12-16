@@ -56,7 +56,7 @@ export function Botao({
 
   const variantClasses =
     variante === "principal"
-      ? "bg-acento text-sobre-acento"
+      ? "bg-botao text-sobre-botao"
       : "border border-tinta text-tinta bg-transparent";
 
   const trocaDeLado = quadrado && variante === "principal";

@@ -33,7 +33,7 @@ export function EspacoReservado({
       >
         <span className="block text-tinta text-center px-4">{rotulo}</span>
         {detalhe && (
-          <span className="block text-esmaecida text-center text-sm px-4 mt-2">
+          <span className="block text-tinta text-center text-sm px-4 mt-2">
             {detalhe}
           </span>
         )}
@@ -45,7 +45,7 @@ export function EspacoReservado({
     <div className={combinedClassName} style={style}>
       <div className="text-tinta text-center px-4">{rotulo}</div>
       {detalhe && (
-        <div className="text-esmaecida text-center text-sm px-4 mt-2">
+        <div className="text-tinta text-center text-sm px-4 mt-2">
           {detalhe}
         </div>
       )}
