@@ -3,7 +3,7 @@
 /* Theme Variables */
 :root {
   /* Palette */
-  --paleta-preto: #2D2D37;
+  --paleta-preto: #121213;
   --paleta-branco: #F3F3EF;
   --paleta-claro: #EDEDEA;
   --paleta-secundaria: #5D5F8C;
@@ -12,7 +12,7 @@
   /* Dark theme colors (default) */
   --cor-fundo: var(--paleta-preto);
   --cor-superficie: var(--paleta-secundaria);
-  --cor-linha: #454662;
+  --cor-linha: #383850;
   --cor-linha-forte: #8384A5;
   --cor-tinta: var(--paleta-branco);
   --cor-tinta-esmaecida: #A8A9BE;
@@ -25,7 +25,7 @@
   /* Header colors (dark theme default) */
   --cab-fundo: var(--paleta-preto);
   --cab-tinta: var(--paleta-branco);
-  --cab-linha: #454662;
+  --cab-linha: #383850;
 
   /* Animation */
   --dur-curta: 240ms; /* estimado */
@@ -75,7 +75,7 @@
 .tom-escuro {
   --cor-fundo: var(--paleta-preto);
   --cor-superficie: var(--paleta-secundaria);
-  --cor-linha: #454662;
+  --cor-linha: #383850;
   --cor-linha-forte: #8384A5;
   --cor-tinta: var(--paleta-branco);
   --cor-tinta-esmaecida: #A8A9BE;
