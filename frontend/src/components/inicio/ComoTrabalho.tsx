@@ -81,7 +81,7 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className={`inline-block size-2 shrink-0 ${emDestaque ? 'bg-acento' : 'bg-transparent'}`}
+                      className={`inline-block size-2 shrink-0 ${emDestaque ? 'bg-acento-texto' : 'bg-transparent'}`}
                     />
                     <span aria-hidden="true" className="rotulo shrink-0">
                       {etapa.numero}

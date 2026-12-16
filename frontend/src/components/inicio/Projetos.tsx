@@ -67,7 +67,7 @@ export default function Projetos({ idioma }: ProjetosProps) {
               className={`shrink-0 px-3 py-2 min-h-11 text-sm font-medium rounded transition-colors ${
                 indice === emFoco
                   ? "bg-acento text-sobre-acento"
-                  : "bg-superficie text-esmaecida border border-linha"
+                  : "bg-superficie text-tinta border border-linha"
               }`}
               aria-current={indice === emFoco ? "true" : undefined}
             >

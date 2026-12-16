@@ -285,7 +285,7 @@ Piso WCAG 2.2 AA (RNF-01). Regras para todos os componentes:
 - Estrutura: um `h1` por página (Hero na página inicial; nome do projeto no caso); seções com `h2`; sem salto de nível. Cada seção é `<section aria-labelledby>` apontando para o seu título. O conteúdo principal fica em `<main id="conteudo">`.
 - Imagens: toda imagem informativa tem `alt` do conteúdo (`Traduzido`), descrevendo a tela; decorativas têm `alt=""`. Espaço reservado tem o rótulo como texto visível, não como imagem.
 - SVG desenhado: `role="img"` com `aria-labelledby` para `<title>` e `<desc>` (front.md §9).
-- Cor: contraste de pelo menos 4,5:1 (3:1 para texto grande e componentes) nos dois tons. O acento verde só vai como fundo de botão com texto `#0B140E`, nunca como marcador sobre fundo claro (2,6:1).
+- Cor: contraste de pelo menos 4,5:1 (3:1 para texto grande e componentes) nos dois tons. O destaque (`#BFFFA3`) nunca é texto nem marcador sobre fundo claro (1,01:1); sobre o claro vale `--cor-acento-texto` (`#4C6641`), e o botão principal inverte para preto com texto destaque (front.md §1).
 - Idioma: `lang` do `<html>` (§2). Trechos em outro idioma dentro da página (nomes de tecnologia) não precisam de `lang`.
 - Menu aberto: `role="dialog"`, `aria-modal="true"`, foco preso, rolagem bloqueada, Esc fecha, foco volta ao botão MENU (RF-03, RF-04; front.md §4).
 
@@ -321,7 +321,7 @@ Fora de `public/` (não publicado):
 
 Prévias e ícone (sem dependência nova no projeto, RNF-10 e regra do §1):
 - Método das prévias: script local de uso único, guardado fora do repositório (nada dele entra em `frontend/` nem no `package.json`), em Python com Pillow, usando a fonte Montserrat (licença livre, SIL OFL, baixada do Google Fonts para a máquina do autor). Saída: quatro PNG de 1200 por 630 px em `public/imagens/og/`. Só os PNG entram no repositório.
-- Composição comum: fundo `#121213`; filete horizontal de 1 px `#2A2A2D` a 560 px do topo; margem de 80 px; texto alinhado à esquerda; linha principal em Montserrat Medium 84 px na tinta `#F3F3EF`; linhas secundárias em Montserrat Regular 36 px na tinta esmaecida `#9C9C9A`; rodapé em Montserrat Regular 28 px na tinta esmaecida, na base. Sem acento, logotipo, foto nem imagem de terceiros.
+- Composição comum: fundo `#2D2D37`; filete horizontal de 1 px em cerca de `#42424D` a 560 px do topo; margem de 80 px; texto alinhado à esquerda; linha principal em Montserrat Medium 84 px na tinta `#F3F3EF`; linhas secundárias em Montserrat Regular 36 px no cinza esmaecido de cerca de `#A7A7A9`; rodapé em Montserrat Regular 28 px na tinta esmaecida, na base. Sem acento, logotipo, foto nem imagem de terceiros.
 - Textos exatos por imagem (iguais nos dois idiomas, porque cada rota tem uma só imagem; só fatos dos requisitos, sem número, sem telefone, sem travessão nem meia-risca):
 
 | Arquivo | Linha principal | Linhas secundárias | Rodapé |
@@ -331,7 +331,7 @@ Prévias e ícone (sem dependência nova no projeto, RNF-10 e regra do §1):
 | `inventario-patrimonial.png` | Inventário Patrimonial | `Asset Inventory` e `Java · React · MySQL` | Marcos Milezarek |
 | `gestao-de-gastos.png` | Gestão de Gastos | `Family Expense Management` e `FastAPI · React · MySQL` | Marcos Milezarek |
 
-- Ícone: `public/icone.svg` escrito à mão (sem ferramenta de geração): `viewBox="0 0 64 64"`, retângulo de fundo `#121213` e monograma "MM" em `path` com traço `#F3F3EF` de 4 px (sem `<text>`, para não depender de fonte). Sem script.
+- Ícone: `public/icone.svg` escrito à mão (sem ferramenta de geração): `viewBox="0 0 64 64"`, retângulo de fundo `#2D2D37` e monograma "MM" em `path` com traço `#F3F3EF` de 4 px (sem `<text>`, para não depender de fonte). Sem script.
 - Conferência: os cinco arquivos existem, os PNG têm 1200 por 630 px e o texto de cada imagem é exatamente o da tabela acima.
 
 Reservados (aparecem como `EspacoReservado` até existirem; o nome previsto vale para quando chegarem):
@@ -364,7 +364,7 @@ Regras:
 | Lenis, ScrollTrigger e `position: sticky` juntos | marcadores fora de posição após troca de rota ou redimensionamento | ancestrais de sticky sem `overflow` diferente de `visible` ou `clip`; `ScrollTrigger.refresh()` após troca de rota e após `document.fonts.ready` |
 | Desempenho móvel (RNF-04): PNG de Ada e JavaScript do GSAP | nota de Desempenho abaixo de 90 | `priority` só no retrato; recorte até 2400 px e abaixo de 1,5 MB; fontes `display: swap`; demais imagens com carregamento tardio |
 | Fontes do Google baixadas no build | build sem rede falha | CI tem rede; para build offline, trocar para `next/font/local` com os mesmos arquivos (mesma licença livre) |
-| Acento verde sobre fundo claro (2,6:1) | falha de contraste | uso restrito a botão com texto escuro (§7) |
+| Destaque (`#BFFFA3`) sobre fundo claro (1,01:1) | texto ou marcador some | sobre o claro vale `--cor-acento-texto` (`#4C6641`) e o botão principal inverte para preto com texto destaque (§7; front.md §1) |
 | Prints, foto e PDF ainda não existem | casos com espaços reservados (G-04) | tipos aceitam arquivo ou reservado (§3); troca é só de conteúdo |
 | `sessionStorage` indisponível (modo restrito) | exceção em Carregamento e transição | todo acesso em `try/catch`; sem ele, o Carregamento roda e a transição não anima |
 | Rótulos de diagramas e fatos técnicos errados | afirmação falsa no site (RNF-05) | rótulos e descrições vêm do RF-57 e dos textos fixados em front.md §9, conferidos com o repositório público do TeamUp; a implantação do TeamUp mostra só VPS própria com Linux, Nginx e `git pull`, sem Docker. O item "deploy próprio" do O que vem (front.md §5.5) vale para os três sistemas: "VPS própria com Linux; Docker onde o projeto usa" |
