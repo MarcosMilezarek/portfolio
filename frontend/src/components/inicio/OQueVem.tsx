@@ -1,7 +1,53 @@
-import type { CSSProperties } from "react";
+import { Fragment } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Idioma } from "@/lib/idioma";
 import { traduzir } from "@/lib/idioma";
 import { secao, oQueVem } from "@/conteudo/inicio/o-que-vem";
+import { HighlightedText } from "@/components/ui/highlighted-text";
+
+// Espelham --dur-longa e --atraso-escalonado (globals.css): o destaque começa quando
+// a revelação do item termina, sem disputar com ela.
+const DUR_REVELACAO = 0.9;
+const ATRASO_ESCALONADO = 0.08;
+// Intervalo entre destaques da mesma frase.
+const ATRASO_ENTRE_DESTAQUES = 0.12;
+
+// Divide a frase pelos destaques (na ordem em que aparecem) e envolve cada um no destaque animado.
+function marcarFrase(
+  frase: string,
+  destaques: readonly string[],
+  indiceItem: number
+): ReactNode[] {
+  const achados = destaques
+    .map((texto) => ({ texto, inicio: frase.indexOf(texto) }))
+    .filter((d) => d.inicio >= 0)
+    .sort((a, b) => a.inicio - b.inicio);
+
+  const partes: ReactNode[] = [];
+  let cursor = 0;
+  achados.forEach(({ texto, inicio }, i) => {
+    if (inicio < cursor) return;
+    if (inicio > cursor) partes.push(frase.slice(cursor, inicio));
+    partes.push(
+      <HighlightedText
+        key={`${inicio}-${texto}`}
+        from="bottom"
+        inView
+        once
+        delay={
+          DUR_REVELACAO +
+          indiceItem * ATRASO_ESCALONADO +
+          i * ATRASO_ENTRE_DESTAQUES
+        }
+      >
+        {texto}
+      </HighlightedText>
+    );
+    cursor = inicio + texto.length;
+  });
+  if (cursor < frase.length) partes.push(frase.slice(cursor));
+  return partes.map((parte, i) => <Fragment key={i}>{parte}</Fragment>);
+}
 
 interface OQueVemProps {
   idioma: Idioma;
@@ -42,7 +88,11 @@ export default function OQueVem({ idioma }: OQueVemProps) {
 
               {/* Frase */}
               <p className="t-corpo-l text-tinta">
-                {traduzir(item.frase, idioma)}
+                {marcarFrase(
+                  traduzir(item.frase, idioma),
+                  traduzir<readonly string[]>(item.destaques, idioma),
+                  index
+                )}
               </p>
             </div>
           ))}

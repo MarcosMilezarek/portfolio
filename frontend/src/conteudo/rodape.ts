@@ -22,4 +22,27 @@ export const rodape = {
   } as Traduzido<string>,
 
   assinatura: "Milezarek",
+
+  stacks: [
+    "Java",
+    "Spring Boot",
+    "Spring Security",
+    "JPA/Hibernate",
+    "JWT",
+    "Flyway",
+    "Swagger",
+    "React",
+    "Python",
+    "MySQL",
+    "JUnit 5",
+    "Mockito",
+    "Docker",
+    "Linux",
+    "Git",
+  ] as const,
+
+  rotuloStacks: {
+    pt: "Tecnologias com que trabalho",
+    en: "Technologies I work with",
+  } as Traduzido<string>,
 };

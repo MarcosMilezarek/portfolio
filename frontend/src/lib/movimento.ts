@@ -256,3 +256,10 @@ export async function aguardarCarregamento(limiteMs: number = 2500): Promise<voi
     document.addEventListener('carregamento:fim', handler);
   });
 }
+
+export function usePodeAnimar(): boolean {
+  const getSnapshot = () => !movimentoReduzido();
+  const getServerSnapshot = () => false;
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
