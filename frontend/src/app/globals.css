@@ -31,6 +31,8 @@
   --curva-zoom: ease-out;
   --escala-zoom: 1.03;
   --dur-traco: 400ms;
+  --dur-icone: 300ms;
+  --dur-foto: 600ms;
   --curva-traco: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-marcador: 200ms;
   --curva-marcador: ease-out;
@@ -325,6 +327,8 @@ body {
     --dur-menu-icone: 0ms;
     --dur-zoom: 0ms;
     --dur-traco: 0ms;
+    --dur-icone: 0ms;
+    --dur-foto: 0ms;
     --dur-marcador: 0ms;
     --deslocamento-paralaxe: 0px;
     --duracao-tom: 0ms;
@@ -503,6 +507,35 @@ html[data-carregamento='fim'] .carregamento {
 
   [data-revelar-item='opacidade'][data-revelar-estado] {
     transform: none;
+  }
+
+  /* Só o crescimento do traço anima (no ::before do item); o texto usa o Blur Reveal */
+  [data-revelar-item='traco'][data-revelar-estado] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* Foto: o recipiente é observado e fica parado; a imagem é revelada de baixo para cima
+     por clip-path, com escala de 1.03 para 1 (o clip-path no próprio observado impediria a detecção) */
+  [data-revelar-item='foto'][data-revelar-estado] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-revelar-item='foto'][data-revelar-estado] > img {
+    clip-path: inset(100% 0 0 0);
+    scale: var(--escala-zoom);
+    transform-origin: 50% 100%;
+    transition:
+      clip-path var(--dur-foto) var(--curva-traco),
+      scale var(--dur-foto) var(--curva-traco);
+  }
+
+  [data-revelar-item='foto'][data-revelar-estado='visivel'] > img {
+    clip-path: inset(0);
+    scale: 1;
   }
 
   [data-revelar-item][data-revelar-estado='visivel'] {
