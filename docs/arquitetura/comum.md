@@ -21,6 +21,7 @@ Convenções deste documento:
 | ESLint | o que o gerador instalar (config plana) | Script `lint` roda `eslint`. |
 | `lenis` | `^1.3` | Rolagem suave. Pacote `lenis` (não o nome antigo `@studio-freight/lenis`). |
 | `gsap` | `^3.13` | Traz `ScrollTrigger` e `SplitText`, sem custo desde a 3.13. Nenhum outro pacote do GSAP. |
+| `motion` | `^12.43.0` | Importado como `motion/react`. Só para os componentes de texto e de fundo de `src/components/ui/` (front.md §2, Efeitos de texto e fundo), que foram adaptados de componentes públicos (a URL de origem fica em comentário no topo de cada arquivo) e já são escritos com ela. Convive com o GSAP: o GSAP segue com as revelações por atributo, a rolagem e o foco por rolagem (front.md §2); `motion` não é usada para isso. |
 
 As versões exatas ficam no `package-lock.json` da primeira instalação.
 
@@ -35,8 +36,9 @@ Opções a somar se a versão instalada as aceitar: a que cria projeto vazio (se
 Scripts: `dev`, `build` (`next build`, gera `out/` por causa do §4), `lint`. Validação bruta: `cd frontend && npm run lint && npx tsc --noEmit && npm run build`.
 
 Regras de dependência:
-- Só `lenis` e `gsap` entram além do gerador, ambas na ordem 1 do §2. Os demais passos da ordem não mexem em `package.json`.
-- Não entram: `@gsap/react` (usa-se `gsap.context()` em `useEffect`), Framer Motion, biblioteca de ícones, biblioteca de UI, biblioteca de diagramas. Ícones e diagramas são SVG em React. Motivo: RNF-10 e CA-91 (o fluxo animado e as ilustrações não acrescentam dependência); alternativa descartada: biblioteca de diagrama pronta, pelo mesmo critério.
+- Só `lenis` e `gsap` entram além do gerador, ambas na ordem 1 do §2, e depois `motion` (acréscimo da frente de efeitos, motivo na tabela acima). Os demais passos da ordem não mexem em `package.json`.
+- Convivência de `motion` e GSAP: `motion` só é importada em `src/components/ui/` e na `Entrada` do Hero (front.md §5.1), nunca em `lib/` nem no provedor. Quem precisa de revelação por rolagem de texto comum continua com `data-revelar` e `data-revelar-item` (GSAP e CSS). Motivo: um só mecanismo para cada tipo de animação; alternativa descartada: reescrever os componentes adaptados em GSAP, que perderia a fidelidade ao original e o custo não compensa.
+- Não entram: `@gsap/react` (usa-se `gsap.context()` em `useEffect`), o pacote antigo `framer-motion` (o `motion` acima é o pacote atual da mesma biblioteca, com a regra de convivência), biblioteca de ícones, biblioteca de UI, biblioteca de diagramas. Ícones e diagramas são SVG em React. Motivo: RNF-10 e CA-91 (o fluxo animado e as ilustrações não acrescentam dependência); alternativa descartada: biblioteca de diagrama pronta, pelo mesmo critério.
 - Imagens de prévia e ícone não pedem dependência no projeto (método no §8).
 - Ferramentas de teste (navegador automatizado, auditoria de acessibilidade) não entram em `dependencies`: se usadas, entram como `devDependencies`.
 
@@ -57,6 +59,7 @@ frontend/
     lib/                funções sem interface: idioma, movimento, transição, metadados
     components/
       comum/            Botao, EspacoReservado, Moldura
+      ui/               efeitos de texto e de fundo adaptados (front.md §2, Efeitos de texto e fundo)
       layout/           Cabecalho, MenuTelaCheia, Rodape, Carregamento
       movimento/        ProvedorMovimento, TomDaRolagem
       diagramas/        SVG desenhados (usados na página inicial e no caso)
@@ -105,6 +108,8 @@ Ordem de implementação (dependências entre arquivos): a coluna "Ordem" numera
 | `src/app/(pt)/projetos/[slug]/page.tsx` e o de `en` | `generateStaticParams`, `generateMetadata`, renderizam `PaginaCaso` | 18 |
 | `src/lib/idioma.ts` | tipos e funções de idioma e de caminho (§3) | 3 |
 | `src/lib/movimento.ts` | utilitários de movimento (front.md §2) | 5 |
+| `src/lib/utils.ts` | `cn(...classes)`: junta nomes de classe, ignorando valores falsos | 5 |
+| `src/components/ui/{animated-gradient,blur-reveal,highlighted-text,marquee,slide-up-text,special-text}.tsx`, `marquee.module.css` | efeitos de texto e de fundo (front.md §2, Efeitos de texto e fundo); dependem de `motion` (§1) e de `lib/movimento.ts` | antes do 11 e do 8 (Rodape) |
 | `src/lib/transicaoCaso.ts` | contrato do retângulo do print (front.md §8) | 5 |
 | `src/lib/metadados.ts` | monta `Metadata` das páginas de caso (§6) | 18 |
 | `src/components/movimento/ProvedorMovimento.tsx` | Lenis, GSAP, contexto, revelação por atributo | 5 |
@@ -141,6 +146,7 @@ Ordem de implementação (dependências entre arquivos): a coluna "Ordem" numera
 | `.github/workflows/publicar.yml` | §5 | 21 (independente do código) |
 
 Acréscimos ao mapa inicialmente previsto, com motivo:
+- `components/ui/` e `lib/utils.ts`: efeitos de texto e de fundo usados por Hero, Sobre, Como eu trabalho, O que vem e Rodapé. Ficam fora de `comum/` porque são adaptados de código de terceiros (§1) e seguem o estilo do original; `inicio/` e `layout/` os importam, `ui/` não importa de nenhuma delas (só de `lib/`).
 - `components/comum/Moldura.tsx`: as molduras de notebook e de celular são usadas pela página inicial (Projetos) e pelo caso (topo e galeria); como `inicio/` e `caso/` não compartilham arquivo, ficam em `comum/`. Entra na ordem antes de Projetos (4, depois dos componentes comuns).
 - `src/app/global-not-found.tsx`: a 404 de um site com dois layouts raiz (§4).
 - `public/icone.svg` e `public/imagens/og/`: ícone e imagens de prévia (§6 e §8), exigidos por RF-77 e RNF-08.
@@ -298,6 +304,7 @@ Arquivos reais em `public/imagens/` (publicados):
 |---|---|
 | `ada-lovelace-recorte.png` | PNG com canal alfa, lado maior até 2400 px, ideal abaixo de 1,5 MB. Retrato de Ada no Hero. |
 | `ada-lovelace-procedencia.txt` | URL da página do arquivo, autor (Alfred Edward Chalon), data (c. 1840), licença (domínio público) e "fundo removido por processamento local". Sem nomear ferramenta. |
+| `marcos-recorte.webp` | WebP com fundo recortado, 900 por 946 px (`ImagemArquivo` de `conteudo/inicio/sobre.ts`). Foto do Marcos na seção Sobre (a de Contato segue reservada, ver "Reservados"). O recorte é feito por processamento local; a foto original não entra no repositório (fica fora dele, só com o autor). |
 | `teamup/login-desktop.png` | repositório público do TeamUp (`docs/imagens/login-desktop.png`). Galeria do caso. |
 | `teamup/rh-vagas-desktop.png` | idem (`rh-vagas-desktop.png`). Galeria do caso (só ela). |
 | `teamup/candidato-curriculo-desktop.png` | idem. Galeria. |
@@ -331,7 +338,7 @@ Reservados (aparecem como `EspacoReservado` até existirem; o nome previsto vale
 
 | Item | Rótulo visível PT | Arquivo previsto |
 |---|---|---|
-| Foto do Marcos (Sobre e Contato) | "Foto do Marcos: a enviar" | `marcos-milezarek.<ext>` |
+| Foto do Marcos (só Contato; a do Sobre já existe, `marcos-recorte.webp`) | "Foto do Marcos: a enviar" | `marcos-recorte.webp` (a mesma da seção Sobre) quando Contato passar a usá-la |
 | Página inicial do Inventário Patrimonial (Projetos e topo do caso) | "Print da página inicial do Inventário Patrimonial: a enviar" | `inventario-patrimonial/pagina-inicial-desktop.png` |
 | Página inicial da Gestão de Gastos (Projetos e topo do caso) | "Print da página inicial da Gestão de Gastos: a enviar" | `gestao-de-gastos/pagina-inicial-mobile.png` |
 | Galerias do Patrimonial e do Gastos | "Print do Inventário Patrimonial: a enviar" e "Print da Gestão de Gastos: a enviar" | sem nome ainda |
