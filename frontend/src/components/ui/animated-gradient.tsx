@@ -287,7 +287,7 @@ export default function AnimatedGradient({
 }
 
 function corLegivel(cor: string): boolean {
-  return /^(#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\(.+\)|hsla?\(.+\))$/i.test(cor);
+  return /^(#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|rgba\([^)]+\))$/i.test(cor);
 }
 
 function hexToRgba(hex: string): [number, number, number, number] {

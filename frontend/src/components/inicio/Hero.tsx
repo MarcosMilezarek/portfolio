@@ -101,7 +101,7 @@ export default function Hero({ idioma }: HeroProps) {
       </noscript>
 
       {/* Desktop portrait - positioned at right edge of viewport */}
-      <div data-retrato className="hidden lg:block absolute right-0 xl:right-[4vw] top-0 bottom-0 w-auto h-full overflow-hidden">
+      <div data-retrato className="hidden lg:block absolute z-[6] right-0 xl:right-[4vw] top-0 bottom-0 w-auto h-full overflow-hidden">
         <div ref={retratoRef} className="h-full flex items-end">
           <Image
             src={caminhoPublico(hero.imagem.arquivo)}
@@ -180,7 +180,7 @@ export default function Hero({ idioma }: HeroProps) {
         atraso={0.36}
         deslocamento={0}
         duracao={0.5}
-        className="border-t border-linha px-5 md:px-16 py-4 md:py-6 mt-auto relative z-10 bg-fundo/85"
+        className="border-t border-linha px-5 md:px-16 py-4 md:py-6 mt-auto relative z-[5] bg-fundo/85"
       >
         <p className="rotulo text-esmaecida">
           {hero.stack}
