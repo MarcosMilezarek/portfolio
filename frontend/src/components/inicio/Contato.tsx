@@ -21,9 +21,8 @@ export default function Contato({ idioma }: ContatoProps) {
       className="tom-claro bg-fundo text-tinta py-32 px-5 lg:px-16 min-h-screen"
       aria-labelledby="titulo-contato"
     >
-      {/* Desktop layout: title + contacts + actions left, photo right */}
-      <div className="max-w-6xl mx-auto hidden lg:flex gap-24 items-start">
-        <div className="flex-1 min-w-0 flex flex-col gap-12">
+      {/* Desktop layout: title + contacts + actions */}
+      <div className="max-w-6xl mx-auto hidden lg:flex flex-col gap-12">
           {/* Title */}
           <h2
             id="titulo-contato"
@@ -118,37 +117,17 @@ export default function Contato({ idioma }: ContatoProps) {
               </Botao>
             )}
           </div>
-        </div>
-
-        {/* Photo */}
-        <div className="flex-shrink-0">
-          <EspacoReservado
-            rotulo={traduzir(contato.foto.rotulo, idioma)}
-            detalhe={traduzir(contato.foto.detalhe, idioma)}
-            className="w-[360px] h-[520px]"
-          />
-        </div>
       </div>
 
-      {/* Mobile layout: title beside photo, contacts and actions below */}
+      {/* Mobile layout: title, contacts and actions below */}
       <div className="lg:hidden max-w-2xl mx-auto flex flex-col gap-6">
-        {/* Title and photo */}
-        <div className="flex gap-4 items-start">
-          <h2
-            data-revelar
-            className="t-display-m text-tinta flex-1"
-          >
-            {traduzir(contato.titulo, idioma)}
-          </h2>
-
-          <div className="flex-shrink-0 mt-2">
-            <EspacoReservado
-              rotulo={traduzir(contato.foto.rotulo, idioma)}
-              detalhe={traduzir(contato.foto.detalhe, idioma)}
-              className="w-[120px] h-44"
-            />
-          </div>
-        </div>
+        {/* Title */}
+        <h2
+          data-revelar
+          className="t-display-m text-tinta"
+        >
+          {traduzir(contato.titulo, idioma)}
+        </h2>
 
         {/* Contact lines */}
         <div className="flex flex-col">
