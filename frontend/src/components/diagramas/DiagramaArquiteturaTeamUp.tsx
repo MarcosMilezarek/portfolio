@@ -94,7 +94,7 @@ function SvgDesktop({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecReact}
@@ -111,7 +111,7 @@ function SvgDesktop({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecReact}
@@ -157,7 +157,7 @@ function SvgDesktop({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecMySQL}
@@ -193,7 +193,7 @@ function SvgDesktop({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecOpenRouter}
@@ -222,7 +222,7 @@ function SvgDesktop({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {traduzir(rotulos.tempoReal, idioma)}
@@ -331,7 +331,7 @@ function SvgCelular({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecReact}
@@ -348,7 +348,7 @@ function SvgCelular({
         fontSize="11px"
         fontWeight="400"
         textAnchor="middle"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecReact}
@@ -390,7 +390,7 @@ function SvgCelular({
         fontSize="11px"
         fontWeight="400"
         textAnchor="end"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecMySQL}
@@ -413,7 +413,7 @@ function SvgCelular({
         fontSize="11px"
         fontWeight="400"
         textAnchor="end"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {rotulos.tecOpenRouter}
@@ -430,7 +430,7 @@ function SvgCelular({
         fontSize="11px"
         fontWeight="400"
         textAnchor="end"
-        fill={corTintaEsmaecida}
+        fill={corTinta}
         style={fontMonoStyle}
       >
         {traduzir(rotulos.tempoReal, idioma)}
