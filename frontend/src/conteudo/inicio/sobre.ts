@@ -54,12 +54,12 @@ export const sobre = {
     },
   ] as const,
   foto: {
-    arquivo: "/imagens/marcos.webp",
+    arquivo: "/imagens/marcos-recorte.webp",
     largura: 900,
-    altura: 1125,
+    altura: 946,
     alt: {
-      pt: "Retrato de Marcos Milezarek de terno azul-marinho sobre fundo escuro",
-      en: "Portrait of Marcos Milezarek in a navy suit against a dark background",
+      pt: "Retrato de Marcos Milezarek de terno azul-marinho",
+      en: "Portrait of Marcos Milezarek in a navy suit",
     },
   } as const satisfies ImagemArquivo,
 };
