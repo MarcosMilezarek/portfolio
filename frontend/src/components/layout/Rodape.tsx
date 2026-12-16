@@ -6,6 +6,7 @@ import { traduzir, rotaDoIdioma } from "@/lib/idioma";
 import { itens, contatos } from "@/conteudo/navegacao";
 import { rodape } from "@/conteudo/rodape";
 import { AlternadorIdioma } from "./Cabecalho";
+import { Marquee } from "@/components/ui/marquee";
 
 interface RodapeProps {
   idioma: Idioma;
@@ -21,8 +22,31 @@ export default function Rodape({ idioma }: RodapeProps) {
       data-tom="escuro"
       className="tom-escuro bg-fundo text-tinta relative"
     >
+      {/* Faixa de tecnologias */}
+      <div data-revelar-item="opacidade" className="[transition-duration:var(--dur-media)]! border-b border-linha py-5 md:py-6 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-tinta">
+        <Marquee
+          duration={40}
+          direction="left"
+          fade
+          fadeAmount={10}
+          pauseOnHover
+          rotuloLista={traduzir(rodape.rotuloStacks, idioma)}
+          role="group"
+          aria-label={traduzir(rodape.rotuloStacks, idioma)}
+          tabIndex={0}
+          className="t-titulo-m text-esmaecida"
+        >
+          {rodape.stacks.map((nome) => (
+            <li key={nome} className="flex items-center gap-6 pr-6">
+              <span>{nome}</span>
+              <span aria-hidden="true" className="size-2 shrink-0 bg-linha-forte" />
+            </li>
+          ))}
+        </Marquee>
+      </div>
+
       {/* Conteúdo principal do rodapé */}
-      <div className="relative z-10 px-5 md:px-16 pt-32 pb-[max(3.5rem,calc(min(20vw,288px)*0.75+2rem))] max-w-7xl mx-auto">
+      <div className="relative z-10 px-5 md:px-16 pt-16 pb-[max(3.5rem,calc(min(20vw,288px)*0.75+2rem))] max-w-7xl mx-auto">
         {/* Três colunas: Navegação, Contato, Idioma */}
         <div className="flex flex-col md:flex-row gap-6 mb-14">
           {/* Navegação */}
