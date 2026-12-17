@@ -2,21 +2,31 @@
 
 /* Theme Variables */
 :root {
+  /* Palette */
+  --paleta-grafite: #2A2B2E;
+  --paleta-titanio: #C9C5BC;
+  --paleta-lima: #C6F432;
+
   /* Dark theme colors (default) */
-  --cor-fundo: #121213;
-  --cor-superficie: #1C1C1E;
-  --cor-linha: #2A2A2D;
-  --cor-linha-forte: #4A4A4E;
-  --cor-tinta: #F3F3EF;
-  --cor-tinta-esmaecida: #9C9C9A;
-  --cor-acento: #18A957;
-  --cor-sobre-acento: #0B140E;
+  --cor-fundo: var(--paleta-grafite);
+  --cor-superficie: #3A3A3C;
+  --cor-linha: #404142;
+  --cor-linha-forte: #7A7875;
+  --cor-tinta: var(--paleta-titanio);
+  --cor-tinta-esmaecida: #999791;
+  --cor-acento: var(--paleta-lima);
+  --cor-sobre-acento: var(--paleta-grafite);
   --cor-acento-texto: var(--cor-acento);
+  --cor-botao: var(--paleta-lima);
+  --cor-sobre-botao: var(--paleta-grafite);
 
   /* Header colors (dark theme default) */
-  --cab-fundo: #121213;
-  --cab-tinta: #F3F3EF;
-  --cab-linha: #2A2A2D;
+  --cab-fundo: var(--paleta-grafite);
+  --cab-tinta: var(--paleta-titanio);
+  --cab-linha: #404142;
+  /* Fundo e linha da barra; somem no topo da página inicial */
+  --cab-barra: var(--cab-fundo);
+  --cab-barra-linha: var(--cab-linha);
 
   /* Animation */
   --dur-curta: 240ms; /* estimado */
@@ -31,6 +41,8 @@
   --curva-zoom: ease-out;
   --escala-zoom: 1.03;
   --dur-traco: 400ms;
+  --dur-icone: 300ms;
+  --dur-foto: 600ms;
   --curva-traco: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-marcador: 200ms;
   --curva-marcador: ease-out;
@@ -46,36 +58,45 @@
 
 /* Light theme colors */
 .tom-claro {
-  --cor-fundo: #EDEDEA;
-  --cor-superficie: #E2E2DE;
-  --cor-linha: #C9C9C4;
-  --cor-linha-forte: #8E8E89;
-  --cor-tinta: #121213;
-  --cor-tinta-esmaecida: #5A5A5E;
-  --cor-acento: #18A957;
-  --cor-sobre-acento: #0B140E;
-  /* Mesmo verde, escurecido para manter contraste AA sobre o fundo claro */
-  --cor-acento-texto: color-mix(in srgb, var(--cor-acento) 62%, black);
+  --cor-fundo: var(--paleta-titanio);
+  --cor-superficie: #BCB9B1;
+  --cor-linha: #B1AEA7;
+  --cor-linha-forte: #72706E;
+  --cor-tinta: var(--paleta-grafite);
+  --cor-tinta-esmaecida: #4A4A4A;
+  --cor-acento: var(--paleta-lima);
+  --cor-sobre-acento: var(--paleta-grafite);
+  /* Lima escurecido (70% com preto): o lima puro quase some sobre o fundo claro, este mantém contraste AA */
+  --cor-acento-texto: #3B490F;
+  --cor-botao: var(--paleta-grafite);
+  --cor-sobre-botao: var(--paleta-lima);
 }
 
 /* Explicit dark theme */
 .tom-escuro {
-  --cor-fundo: #121213;
-  --cor-superficie: #1C1C1E;
-  --cor-linha: #2A2A2D;
-  --cor-linha-forte: #4A4A4E;
-  --cor-tinta: #F3F3EF;
-  --cor-tinta-esmaecida: #9C9C9A;
-  --cor-acento: #18A957;
-  --cor-sobre-acento: #0B140E;
+  --cor-fundo: var(--paleta-grafite);
+  --cor-superficie: #3A3A3C;
+  --cor-linha: #404142;
+  --cor-linha-forte: #7A7875;
+  --cor-tinta: var(--paleta-titanio);
+  --cor-tinta-esmaecida: #999791;
+  --cor-acento: var(--paleta-lima);
+  --cor-sobre-acento: var(--paleta-grafite);
   --cor-acento-texto: var(--cor-acento);
+  --cor-botao: var(--paleta-lima);
+  --cor-sobre-botao: var(--paleta-grafite);
 }
 
 /* Header color swap for light theme */
 html[data-tom-cabecalho='claro'] {
-  --cab-fundo: #EDEDEA;
-  --cab-tinta: #121213;
-  --cab-linha: #C9C9C4;
+  --cab-fundo: var(--paleta-titanio);
+  --cab-tinta: var(--paleta-grafite);
+  --cab-linha: #B1AEA7;
+}
+
+html[data-cabecalho-transparente] {
+  --cab-barra: transparent;
+  --cab-barra-linha: transparent;
 }
 
 @theme inline {
@@ -88,6 +109,8 @@ html[data-tom-cabecalho='claro'] {
   --color-acento: var(--cor-acento);
   --color-sobre-acento: var(--cor-sobre-acento);
   --color-acento-texto: var(--cor-acento-texto);
+  --color-botao: var(--cor-botao);
+  --color-sobre-botao: var(--cor-sobre-botao);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -325,6 +348,8 @@ body {
     --dur-menu-icone: 0ms;
     --dur-zoom: 0ms;
     --dur-traco: 0ms;
+    --dur-icone: 0ms;
+    --dur-foto: 0ms;
     --dur-marcador: 0ms;
     --deslocamento-paralaxe: 0px;
     --duracao-tom: 0ms;
@@ -503,6 +528,35 @@ html[data-carregamento='fim'] .carregamento {
 
   [data-revelar-item='opacidade'][data-revelar-estado] {
     transform: none;
+  }
+
+  /* Só o crescimento do traço anima (no ::before do item); o texto usa o Blur Reveal */
+  [data-revelar-item='traco'][data-revelar-estado] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* Foto: o recipiente é observado e fica parado; a imagem é revelada de baixo para cima
+     por clip-path, com escala de 1.03 para 1 (o clip-path no próprio observado impediria a detecção) */
+  [data-revelar-item='foto'][data-revelar-estado] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-revelar-item='foto'][data-revelar-estado] > img {
+    clip-path: inset(100% 0 0 0);
+    scale: var(--escala-zoom);
+    transform-origin: 50% 100%;
+    transition:
+      clip-path var(--dur-foto) var(--curva-traco),
+      scale var(--dur-foto) var(--curva-traco);
+  }
+
+  [data-revelar-item='foto'][data-revelar-estado='visivel'] > img {
+    clip-path: inset(0);
+    scale: 1;
   }
 
   [data-revelar-item][data-revelar-estado='visivel'] {

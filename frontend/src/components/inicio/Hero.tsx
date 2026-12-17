@@ -1,37 +1,77 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Idioma } from "@/lib/idioma";
-import { traduzir, caminhoPublico } from "@/lib/idioma";
+import { traduzir } from "@/lib/idioma";
 import { Botao } from "@/components/comum/Botao";
-import { paralaxeHorizontal } from "@/lib/movimento";
+import { aguardarCarregamento, usePodeAnimar } from "@/lib/movimento";
+import { motion } from "motion/react";
+import Aurora from "@/components/ui/aurora";
+import { SlideUpText, type SlideUpTextRef } from "@/components/ui/slide-up-text";
+import { Marquee } from "@/components/ui/marquee";
 import { hero } from "@/conteudo/inicio/hero";
+import { logosTecnologias } from "./LogosTecnologias";
 
 interface HeroProps {
   idioma: Idioma;
 }
 
+interface EntradaProps {
+  ativo: boolean;
+  atraso: number;
+  deslocamento?: number;
+  duracao?: number;
+  className?: string;
+  children: ReactNode;
+}
+
+// Entrada em fade (com subida opcional) depois da frase. O estado escondido já vem no
+// HTML do servidor; com movimento reduzido o CSS mostra o conteúdo parado e sem JS
+// o noscript do Hero faz o mesmo (classe entrada-hero).
+function Entrada({
+  ativo,
+  atraso,
+  deslocamento = 24,
+  duracao = 0.4,
+  className,
+  children,
+}: EntradaProps) {
+  return (
+    <motion.div
+      className={`entrada-hero motion-reduce:opacity-100! motion-reduce:transform-none!${className ? ` ${className}` : ""}`}
+      initial={{ opacity: 0, y: deslocamento }}
+      animate={ativo ? { opacity: 1, y: 0 } : undefined}
+      // Mesma curva do token --curva-movimento (a lib não lê variável CSS).
+      transition={{ duration: duracao, ease: [0.16, 1, 0.3, 1], delay: atraso }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 export default function Hero({ idioma }: HeroProps) {
   const secaoRef = useRef<HTMLElement>(null);
-  const retratoRef = useRef<HTMLDivElement>(null);
+  const fraseRef = useRef<SlideUpTextRef>(null);
+  const podeAnimar = usePodeAnimar();
+  const [fraseCompleta, setFraseCompleta] = useState(false);
 
+  // A frase sobe só depois do fim do carregamento.
   useEffect(() => {
-    if (!secaoRef.current || !retratoRef.current) return;
-    return paralaxeHorizontal(retratoRef.current, secaoRef.current);
-  }, []);
+    if (!podeAnimar) return;
+    let ativo = true;
+    aguardarCarregamento().then(() => {
+      if (ativo) fraseRef.current?.startAnimation();
+    });
+    return () => {
+      ativo = false;
+    };
+  }, [podeAnimar]);
 
   const frase = traduzir(hero.frase, idioma);
   const cargoLocal = traduzir(hero.cargoLocal, idioma);
   const botaoEntrar = traduzir(hero.botoes.entrarEmContato, idioma);
   const botaoVer = traduzir(hero.botoes.verProjetos, idioma);
-  const alt = traduzir(hero.imagem.alt, idioma);
-
-  // Calcular altura mantendo a proporção do arquivo: 974 × 1400
-  const larguraMobile = 184;
-  const alturaMobile = Math.round(
-    (larguraMobile * hero.imagem.altura) / hero.imagem.largura
-  );
+  const rotuloTecnologias = traduzir(hero.rotuloTecnologias, idioma);
 
   return (
     <section
@@ -41,70 +81,101 @@ export default function Hero({ idioma }: HeroProps) {
       className="tom-escuro bg-fundo text-tinta relative min-h-screen flex flex-col"
       aria-labelledby="titulo-inicio"
     >
-      {/* Desktop portrait - positioned at right edge of viewport */}
-      <div data-retrato className="hidden lg:block absolute right-0 xl:right-[4vw] top-0 bottom-0 w-auto h-full overflow-hidden">
-        <div ref={retratoRef} className="h-full flex items-end">
-          <Image
-            src={caminhoPublico(hero.imagem.arquivo)}
-            alt={alt}
-            width={hero.imagem.largura}
-            height={hero.imagem.altura}
-            priority
-            className="w-auto h-full object-cover"
-          />
-        </div>
+      {/* Fundo animado: luzes da Aurora atrás do texto */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <Aurora
+          className="h-full w-full"
+          intensity={0.2}
+          colors={["var(--cor-linha-forte)", "var(--cor-acento)", "var(--cor-tinta)"]}
+        />
       </div>
 
+      {/* Sem JS não há hidratação: tudo no estado final */}
+      <noscript>
+        <style>{".entrada-hero,.slide-up-char{opacity:1!important;transform:none!important}"}</style>
+      </noscript>
+
       {/* Main content */}
-      <div className="flex-1 flex flex-col justify-center px-5 md:px-16 xl:pl-[calc(4rem+5vw)] py-20 relative z-10">
-        <div className="flex flex-col gap-8 max-w-2xl">
-          <h1
-            id="titulo-inicio"
-            data-revelar="carregamento"
-            className="t-hero"
-          >
-            {frase}
+      <div className="flex-1 flex flex-col justify-center items-center px-5 md:px-16 py-20 relative z-10 pointer-events-none">
+        <div className="relative flex flex-col gap-8 max-w-3xl text-center items-center pointer-events-auto">
+          <h1 id="titulo-inicio" className="t-hero">
+            <SlideUpText
+              ref={fraseRef}
+              split="words"
+              className="justify-center"
+              autoStart={false}
+              onComplete={() => setFraseCompleta(true)}
+              wordClass="py-[0.12em] -my-[0.12em]"
+              charClass="py-[0.12em] -my-[0.12em]"
+            >
+              {frase}
+            </SlideUpText>
           </h1>
 
-          <p className="t-corpo-l text-esmaecida">
-            {cargoLocal}
-          </p>
+          <Entrada ativo={fraseCompleta} atraso={0}>
+            <p className="t-corpo-l text-tinta">
+              {cargoLocal}
+            </p>
+          </Entrada>
 
-          <div className="flex gap-4 flex-wrap">
-            <Botao
-              variante="principal"
-              href={`#contato`}
-            >
-              {botaoEntrar}
-            </Botao>
-            <Botao
-              variante="secundario"
-              href={`#projetos`}
-            >
-              {botaoVer}
-            </Botao>
+          <div className="flex gap-4 flex-wrap justify-center">
+            <Entrada ativo={fraseCompleta} atraso={0.08}>
+              <Botao
+                variante="principal"
+                href={`#contato`}
+              >
+                {botaoEntrar}
+              </Botao>
+            </Entrada>
+            <Entrada ativo={fraseCompleta} atraso={0.16}>
+              <Botao
+                variante="secundario"
+                href={`#projetos`}
+              >
+                {botaoVer}
+              </Botao>
+            </Entrada>
           </div>
-        </div>
-
-        {/* Mobile portrait */}
-        <div className="lg:hidden mt-12">
-          <Image
-            src={caminhoPublico(hero.imagem.arquivo)}
-            alt={alt}
-            width={larguraMobile}
-            height={alturaMobile}
-            priority
-            className="w-auto h-auto"
-          />
         </div>
       </div>
 
       {/* Stack band at bottom */}
-      <div className="border-t border-linha px-5 md:px-16 py-4 md:py-6 mt-auto">
-        <p className="rotulo text-esmaecida">
-          {hero.stack}
-        </p>
-      </div>
+      <Entrada
+        ativo={fraseCompleta}
+        atraso={0.36}
+        deslocamento={0}
+        duracao={0.5}
+        className="border-t border-linha py-4 md:py-6 mt-auto relative z-[5] bg-fundo/85 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-tinta"
+      >
+        <Marquee
+          duration={40}
+          direction="left"
+          fade
+          fadeAmount={10}
+          pauseOnHover
+          rotuloLista={rotuloTecnologias}
+          role="group"
+          aria-label={rotuloTecnologias}
+          tabIndex={0}
+          className="text-esmaecida"
+        >
+          {hero.tecnologias.map(({ nome, logo }) => {
+            const Logo = logo ? logosTecnologias[logo] : null;
+            return (
+              <li key={nome} title={nome} className="flex items-center pr-12">
+                {Logo ? (
+                  <>
+                    <Logo className="h-6 md:h-7 w-auto" />
+                    <span className="sr-only">{nome}</span>
+                  </>
+                ) : (
+                  <span className="t-titulo-m">{nome}</span>
+                )}
+              </li>
+            );
+          })}
+        </Marquee>
+      </Entrada>
     </section>
   );
 }

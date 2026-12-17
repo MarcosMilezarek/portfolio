@@ -3,6 +3,7 @@
 import type { Idioma } from '@/lib/idioma';
 import { traduzir } from '@/lib/idioma';
 import { comoTrabalho } from '@/conteudo/inicio/como-trabalho';
+import { SpecialText } from '@/components/ui/special-text';
 import {
   BuildCiVisual,
   DeployVisual,
@@ -15,6 +16,9 @@ import { useEtapaEmFoco } from './useEtapaEmFoco';
 interface ComoTrabalhoProps {
   idioma: Idioma;
 }
+
+// Espelha --atraso-escalonado (80 ms).
+const ATRASO_ENTRE_ETAPAS = 0.08;
 
 const visuais = {
   '01': RequirementsVisual,
@@ -77,12 +81,20 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className={`inline-block size-2 shrink-0 ${emDestaque ? 'bg-acento' : 'bg-transparent'}`}
+                      className={`inline-block size-2 shrink-0 ${emDestaque ? 'bg-acento-texto' : 'bg-transparent'}`}
                     />
                     <span aria-hidden="true" className="rotulo shrink-0">
                       {etapa.numero}
                     </span>
-                    <h3 className="t-titulo-l min-w-0">{traduzir(etapa.titulo, idioma)}</h3>
+                    <h3 className="t-titulo-l min-w-0">
+                      <SpecialText
+                        inView
+                        once
+                        delay={index * ATRASO_ENTRE_ETAPAS}
+                      >
+                        {traduzir(etapa.titulo, idioma)}
+                      </SpecialText>
+                    </h3>
                   </div>
 
                   {!fixo && (

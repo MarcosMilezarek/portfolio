@@ -1,4 +1,5 @@
-import type { Traduzido, ImagemArquivo } from "@/lib/idioma";
+import type { Traduzido } from "@/lib/idioma";
+import type { IdLogo } from "@/components/inicio/LogosTecnologias";
 
 export const hero = {
   frase: {
@@ -22,17 +23,28 @@ export const hero = {
     } as Traduzido<string>,
   },
 
-  stack: "Java · Spring Boot · React · MySQL · Python · Docker",
+  tecnologias: [
+    { nome: "Java", logo: "java" },
+    { nome: "Spring Boot", logo: "springBoot" },
+    { nome: "Spring Security", logo: "springSecurity" },
+    { nome: "JPA/Hibernate", logo: "hibernate" },
+    { nome: "JWT", logo: "jwt" },
+    { nome: "Flyway", logo: "flyway" },
+    { nome: "Swagger", logo: "swagger" },
+    { nome: "React", logo: "react" },
+    { nome: "Python", logo: "python" },
+    { nome: "MySQL", logo: "mysql" },
+    { nome: "JUnit 5", logo: "junit5" },
+    { nome: "Mockito", logo: null },
+    { nome: "Docker", logo: "docker" },
+    { nome: "Linux", logo: "linux" },
+    { nome: "Git", logo: "git" },
+  ] as { nome: string; logo: IdLogo | null }[],
 
-  imagem: {
-    arquivo: "/imagens/ada-lovelace-recorte.png",
-    largura: 974,
-    altura: 1400,
-    alt: {
-      pt: "Retrato de Ada Lovelace, aquarela de Alfred Edward Chalon, c. 1840. Domínio público.",
-      en: "Portrait of Ada Lovelace, watercolor by Alfred Edward Chalon, c. 1840. Public domain.",
-    } as Traduzido<string>,
-  } as ImagemArquivo,
+  rotuloTecnologias: {
+    pt: "Tecnologias com que trabalho",
+    en: "Technologies I work with",
+  } as Traduzido<string>,
 
   procedencia: {
     titulo: "Portrait of Ada King, Countess of Lovelace (Ada Lovelace)",

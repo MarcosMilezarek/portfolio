@@ -21,6 +21,7 @@ Convenções deste documento:
 | ESLint | o que o gerador instalar (config plana) | Script `lint` roda `eslint`. |
 | `lenis` | `^1.3` | Rolagem suave. Pacote `lenis` (não o nome antigo `@studio-freight/lenis`). |
 | `gsap` | `^3.13` | Traz `ScrollTrigger` e `SplitText`, sem custo desde a 3.13. Nenhum outro pacote do GSAP. |
+| `motion` | `^12.43.0` | Importado como `motion/react`. Só para os componentes de texto e de fundo de `src/components/ui/` (front.md §2, Efeitos de texto e fundo), que foram adaptados de componentes públicos (a URL de origem fica em comentário no topo de cada arquivo) e já são escritos com ela. Convive com o GSAP: o GSAP segue com as revelações por atributo, a rolagem e o foco por rolagem (front.md §2); `motion` não é usada para isso. |
 
 As versões exatas ficam no `package-lock.json` da primeira instalação.
 
@@ -35,8 +36,9 @@ Opções a somar se a versão instalada as aceitar: a que cria projeto vazio (se
 Scripts: `dev`, `build` (`next build`, gera `out/` por causa do §4), `lint`. Validação bruta: `cd frontend && npm run lint && npx tsc --noEmit && npm run build`.
 
 Regras de dependência:
-- Só `lenis` e `gsap` entram além do gerador, ambas na ordem 1 do §2. Os demais passos da ordem não mexem em `package.json`.
-- Não entram: `@gsap/react` (usa-se `gsap.context()` em `useEffect`), Framer Motion, biblioteca de ícones, biblioteca de UI, biblioteca de diagramas. Ícones e diagramas são SVG em React. Motivo: RNF-10 e CA-91 (o fluxo animado e as ilustrações não acrescentam dependência); alternativa descartada: biblioteca de diagrama pronta, pelo mesmo critério.
+- Só `lenis` e `gsap` entram além do gerador, ambas na ordem 1 do §2, e depois `motion` (acréscimo da frente de efeitos, motivo na tabela acima). Os demais passos da ordem não mexem em `package.json`.
+- Convivência de `motion` e GSAP: `motion` só é importada em `src/components/ui/` e na `Entrada` do Hero (front.md §5.1), nunca em `lib/` nem no provedor. Quem precisa de revelação por rolagem de texto comum continua com `data-revelar` e `data-revelar-item` (GSAP e CSS). Motivo: um só mecanismo para cada tipo de animação; alternativa descartada: reescrever os componentes adaptados em GSAP, que perderia a fidelidade ao original e o custo não compensa.
+- Não entram: `@gsap/react` (usa-se `gsap.context()` em `useEffect`), o pacote antigo `framer-motion` (o `motion` acima é o pacote atual da mesma biblioteca, com a regra de convivência), biblioteca de ícones, biblioteca de UI, biblioteca de diagramas. Ícones e diagramas são SVG em React. Motivo: RNF-10 e CA-91 (o fluxo animado e as ilustrações não acrescentam dependência); alternativa descartada: biblioteca de diagrama pronta, pelo mesmo critério.
 - Imagens de prévia e ícone não pedem dependência no projeto (método no §8).
 - Ferramentas de teste (navegador automatizado, auditoria de acessibilidade) não entram em `dependencies`: se usadas, entram como `devDependencies`.
 
@@ -57,6 +59,7 @@ frontend/
     lib/                funções sem interface: idioma, movimento, transição, metadados
     components/
       comum/            Botao, EspacoReservado, Moldura
+      ui/               efeitos de texto e de fundo adaptados (front.md §2, Efeitos de texto e fundo)
       layout/           Cabecalho, MenuTelaCheia, Rodape, Carregamento
       movimento/        ProvedorMovimento, TomDaRolagem
       diagramas/        SVG desenhados (usados na página inicial e no caso)
@@ -105,6 +108,8 @@ Ordem de implementação (dependências entre arquivos): a coluna "Ordem" numera
 | `src/app/(pt)/projetos/[slug]/page.tsx` e o de `en` | `generateStaticParams`, `generateMetadata`, renderizam `PaginaCaso` | 18 |
 | `src/lib/idioma.ts` | tipos e funções de idioma e de caminho (§3) | 3 |
 | `src/lib/movimento.ts` | utilitários de movimento (front.md §2) | 5 |
+| `src/lib/utils.ts` | `cn(...classes)`: junta nomes de classe, ignorando valores falsos | 5 |
+| `src/components/ui/{animated-gradient,blur-reveal,highlighted-text,marquee,slide-up-text,special-text}.tsx`, `marquee.module.css` | efeitos de texto e de fundo (front.md §2, Efeitos de texto e fundo); dependem de `motion` (§1) e de `lib/movimento.ts` | antes do 11 e do 8 (Rodape) |
 | `src/lib/transicaoCaso.ts` | contrato do retângulo do print (front.md §8) | 5 |
 | `src/lib/metadados.ts` | monta `Metadata` das páginas de caso (§6) | 18 |
 | `src/components/movimento/ProvedorMovimento.tsx` | Lenis, GSAP, contexto, revelação por atributo | 5 |
@@ -141,6 +146,7 @@ Ordem de implementação (dependências entre arquivos): a coluna "Ordem" numera
 | `.github/workflows/publicar.yml` | §5 | 21 (independente do código) |
 
 Acréscimos ao mapa inicialmente previsto, com motivo:
+- `components/ui/` e `lib/utils.ts`: efeitos de texto e de fundo usados por Hero, Sobre, Como eu trabalho, O que vem e Rodapé. Ficam fora de `comum/` porque são adaptados de código de terceiros (§1) e seguem o estilo do original; `inicio/` e `layout/` os importam, `ui/` não importa de nenhuma delas (só de `lib/`).
 - `components/comum/Moldura.tsx`: as molduras de notebook e de celular são usadas pela página inicial (Projetos) e pelo caso (topo e galeria); como `inicio/` e `caso/` não compartilham arquivo, ficam em `comum/`. Entra na ordem antes de Projetos (4, depois dos componentes comuns).
 - `src/app/global-not-found.tsx`: a 404 de um site com dois layouts raiz (§4).
 - `public/icone.svg` e `public/imagens/og/`: ícone e imagens de prévia (§6 e §8), exigidos por RF-77 e RNF-08.
@@ -279,7 +285,7 @@ Piso WCAG 2.2 AA (RNF-01). Regras para todos os componentes:
 - Estrutura: um `h1` por página (Hero na página inicial; nome do projeto no caso); seções com `h2`; sem salto de nível. Cada seção é `<section aria-labelledby>` apontando para o seu título. O conteúdo principal fica em `<main id="conteudo">`.
 - Imagens: toda imagem informativa tem `alt` do conteúdo (`Traduzido`), descrevendo a tela; decorativas têm `alt=""`. Espaço reservado tem o rótulo como texto visível, não como imagem.
 - SVG desenhado: `role="img"` com `aria-labelledby` para `<title>` e `<desc>` (front.md §9).
-- Cor: contraste de pelo menos 4,5:1 (3:1 para texto grande e componentes) nos dois tons. O acento verde só vai como fundo de botão com texto `#0B140E`, nunca como marcador sobre fundo claro (2,6:1).
+- Cor: contraste de pelo menos 4,5:1 (3:1 para texto grande e componentes) nos dois tons. O destaque (`#BFFFA3`) nunca é texto nem marcador sobre fundo claro (1,01:1); sobre o claro vale `--cor-acento-texto` (`#4C6641`), e o botão principal inverte para preto com texto destaque (front.md §1).
 - Idioma: `lang` do `<html>` (§2). Trechos em outro idioma dentro da página (nomes de tecnologia) não precisam de `lang`.
 - Menu aberto: `role="dialog"`, `aria-modal="true"`, foco preso, rolagem bloqueada, Esc fecha, foco volta ao botão MENU (RF-03, RF-04; front.md §4).
 
@@ -298,6 +304,7 @@ Arquivos reais em `public/imagens/` (publicados):
 |---|---|
 | `ada-lovelace-recorte.png` | PNG com canal alfa, lado maior até 2400 px, ideal abaixo de 1,5 MB. Retrato de Ada no Hero. |
 | `ada-lovelace-procedencia.txt` | URL da página do arquivo, autor (Alfred Edward Chalon), data (c. 1840), licença (domínio público) e "fundo removido por processamento local". Sem nomear ferramenta. |
+| `marcos-recorte.webp` | WebP com fundo recortado, 900 por 946 px (`ImagemArquivo` de `conteudo/inicio/sobre.ts`). Foto do Marcos na seção Sobre (a de Contato segue reservada, ver "Reservados"). O recorte é feito por processamento local; a foto original não entra no repositório (fica fora dele, só com o autor). |
 | `teamup/login-desktop.png` | repositório público do TeamUp (`docs/imagens/login-desktop.png`). Galeria do caso. |
 | `teamup/rh-vagas-desktop.png` | idem (`rh-vagas-desktop.png`). Galeria do caso (só ela). |
 | `teamup/candidato-curriculo-desktop.png` | idem. Galeria. |
@@ -314,7 +321,7 @@ Fora de `public/` (não publicado):
 
 Prévias e ícone (sem dependência nova no projeto, RNF-10 e regra do §1):
 - Método das prévias: script local de uso único, guardado fora do repositório (nada dele entra em `frontend/` nem no `package.json`), em Python com Pillow, usando a fonte Montserrat (licença livre, SIL OFL, baixada do Google Fonts para a máquina do autor). Saída: quatro PNG de 1200 por 630 px em `public/imagens/og/`. Só os PNG entram no repositório.
-- Composição comum: fundo `#121213`; filete horizontal de 1 px `#2A2A2D` a 560 px do topo; margem de 80 px; texto alinhado à esquerda; linha principal em Montserrat Medium 84 px na tinta `#F3F3EF`; linhas secundárias em Montserrat Regular 36 px na tinta esmaecida `#9C9C9A`; rodapé em Montserrat Regular 28 px na tinta esmaecida, na base. Sem acento, logotipo, foto nem imagem de terceiros.
+- Composição comum: fundo `#2D2D37`; filete horizontal de 1 px em cerca de `#42424D` a 560 px do topo; margem de 80 px; texto alinhado à esquerda; linha principal em Montserrat Medium 84 px na tinta `#F3F3EF`; linhas secundárias em Montserrat Regular 36 px no cinza esmaecido de cerca de `#A7A7A9`; rodapé em Montserrat Regular 28 px na tinta esmaecida, na base. Sem acento, logotipo, foto nem imagem de terceiros.
 - Textos exatos por imagem (iguais nos dois idiomas, porque cada rota tem uma só imagem; só fatos dos requisitos, sem número, sem telefone, sem travessão nem meia-risca):
 
 | Arquivo | Linha principal | Linhas secundárias | Rodapé |
@@ -324,14 +331,14 @@ Prévias e ícone (sem dependência nova no projeto, RNF-10 e regra do §1):
 | `inventario-patrimonial.png` | Inventário Patrimonial | `Asset Inventory` e `Java · React · MySQL` | Marcos Milezarek |
 | `gestao-de-gastos.png` | Gestão de Gastos | `Family Expense Management` e `FastAPI · React · MySQL` | Marcos Milezarek |
 
-- Ícone: `public/icone.svg` escrito à mão (sem ferramenta de geração): `viewBox="0 0 64 64"`, retângulo de fundo `#121213` e monograma "MM" em `path` com traço `#F3F3EF` de 4 px (sem `<text>`, para não depender de fonte). Sem script.
+- Ícone: `public/icone.svg` escrito à mão (sem ferramenta de geração): `viewBox="0 0 64 64"`, retângulo de fundo `#2D2D37` e monograma "MM" em `path` com traço `#F3F3EF` de 4 px (sem `<text>`, para não depender de fonte). Sem script.
 - Conferência: os cinco arquivos existem, os PNG têm 1200 por 630 px e o texto de cada imagem é exatamente o da tabela acima.
 
 Reservados (aparecem como `EspacoReservado` até existirem; o nome previsto vale para quando chegarem):
 
 | Item | Rótulo visível PT | Arquivo previsto |
 |---|---|---|
-| Foto do Marcos (Sobre e Contato) | "Foto do Marcos: a enviar" | `marcos-milezarek.<ext>` |
+| Foto do Marcos (só Contato; a do Sobre já existe, `marcos-recorte.webp`) | "Foto do Marcos: a enviar" | `marcos-recorte.webp` (a mesma da seção Sobre) quando Contato passar a usá-la |
 | Página inicial do Inventário Patrimonial (Projetos e topo do caso) | "Print da página inicial do Inventário Patrimonial: a enviar" | `inventario-patrimonial/pagina-inicial-desktop.png` |
 | Página inicial da Gestão de Gastos (Projetos e topo do caso) | "Print da página inicial da Gestão de Gastos: a enviar" | `gestao-de-gastos/pagina-inicial-mobile.png` |
 | Galerias do Patrimonial e do Gastos | "Print do Inventário Patrimonial: a enviar" e "Print da Gestão de Gastos: a enviar" | sem nome ainda |
@@ -357,7 +364,7 @@ Regras:
 | Lenis, ScrollTrigger e `position: sticky` juntos | marcadores fora de posição após troca de rota ou redimensionamento | ancestrais de sticky sem `overflow` diferente de `visible` ou `clip`; `ScrollTrigger.refresh()` após troca de rota e após `document.fonts.ready` |
 | Desempenho móvel (RNF-04): PNG de Ada e JavaScript do GSAP | nota de Desempenho abaixo de 90 | `priority` só no retrato; recorte até 2400 px e abaixo de 1,5 MB; fontes `display: swap`; demais imagens com carregamento tardio |
 | Fontes do Google baixadas no build | build sem rede falha | CI tem rede; para build offline, trocar para `next/font/local` com os mesmos arquivos (mesma licença livre) |
-| Acento verde sobre fundo claro (2,6:1) | falha de contraste | uso restrito a botão com texto escuro (§7) |
+| Destaque (`#BFFFA3`) sobre fundo claro (1,01:1) | texto ou marcador some | sobre o claro vale `--cor-acento-texto` (`#4C6641`) e o botão principal inverte para preto com texto destaque (§7; front.md §1) |
 | Prints, foto e PDF ainda não existem | casos com espaços reservados (G-04) | tipos aceitam arquivo ou reservado (§3); troca é só de conteúdo |
 | `sessionStorage` indisponível (modo restrito) | exceção em Carregamento e transição | todo acesso em `try/catch`; sem ele, o Carregamento roda e a transição não anima |
 | Rótulos de diagramas e fatos técnicos errados | afirmação falsa no site (RNF-05) | rótulos e descrições vêm do RF-57 e dos textos fixados em front.md §9, conferidos com o repositório público do TeamUp; a implantação do TeamUp mostra só VPS própria com Linux, Nginx e `git pull`, sem Docker. O item "deploy próprio" do O que vem (front.md §5.5) vale para os três sistemas: "VPS própria com Linux; Docker onde o projeto usa" |

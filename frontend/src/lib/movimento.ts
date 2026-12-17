@@ -166,39 +166,6 @@ export function revelarItens(): () => void {
   };
 }
 
-// Desloca o elemento em X, de 0 até o valor do token, conforme a rolagem da seção.
-export function paralaxeHorizontal(el: HTMLElement, secao: HTMLElement): () => void {
-  registrarPlugins();
-
-  if (movimentoReduzido()) {
-    return () => {};
-  }
-
-  const deslocamento = numeroToken('--deslocamento-paralaxe');
-  if (deslocamento === 0) return () => {};
-
-  const ctx = gsap.context(() => {
-    gsap.fromTo(
-      el,
-      { x: 0 },
-      {
-        x: -deslocamento,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: secao,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.3,
-        },
-      }
-    );
-  });
-
-  return () => {
-    ctx.revert();
-  };
-}
-
 export function focoPorRolagem(opcoes: {
   secao: HTMLElement;
   quantidade: number;
@@ -255,4 +222,11 @@ export async function aguardarCarregamento(limiteMs: number = 2500): Promise<voi
     };
     document.addEventListener('carregamento:fim', handler);
   });
+}
+
+export function usePodeAnimar(): boolean {
+  const getSnapshot = () => !movimentoReduzido();
+  const getServerSnapshot = () => false;
+
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

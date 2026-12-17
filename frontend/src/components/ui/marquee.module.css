@@ -1,0 +1,118 @@
+.marquee {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+}
+
+.marquee:focus-visible {
+  outline: none;
+}
+
+.vertical {
+  flex-direction: column;
+}
+
+.fadeX {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent 100%);
+}
+
+.fadeY {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent 100%);
+}
+
+.scroller {
+  display: flex;
+  flex-shrink: 0;
+  will-change: transform;
+  animation-duration: var(--marquee-duracao, 20s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.vertical .scroller {
+  flex-direction: column;
+}
+
+.esquerda {
+  animation-name: rolarX;
+}
+
+.direita {
+  animation-name: rolarXInverso;
+}
+
+.cima {
+  animation-name: rolarY;
+}
+
+.baixo {
+  animation-name: rolarYInverso;
+}
+
+.grupo {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100vw;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vertical .grupo {
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pausavel:hover .scroller,
+.pausavel:focus-within .scroller {
+  animation-play-state: paused;
+}
+
+@keyframes rolarX {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes rolarXInverso {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes rolarY {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@keyframes rolarYInverso {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroller {
+    animation: none;
+    flex-shrink: 1;
+    width: 100%;
+    will-change: auto;
+  }
+
+  .grupo {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 0.5rem;
+  }
+
+  .copia {
+    display: none;
+  }
+
+  .fadeX,
+  .fadeY {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
