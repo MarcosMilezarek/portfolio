@@ -2,6 +2,7 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -25,8 +26,6 @@ interface ContextoMovimento {
   rolarAte: (alvo: HTMLElement) => void;
 }
 
-const DESLOCAMENTO_CABECALHO = 64; /* estimado */
-
 const ContextoMovimentoComponent = createContext<ContextoMovimento | undefined>(
   undefined
 );
@@ -41,6 +40,85 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
   const ctxRef = useRef<gsap.Context | null>(null);
   const limpezeRef = useRef<Array<() => void>>([]);
   const tickerFuncRef = useRef<((t: number) => void) | null>(null);
+  const rolagemPausadaRef = useRef(false);
+  const alvoPendenteRef = useRef<HTMLElement | null>(null);
+
+  // Leva o foco à seção sem rolar, para o teclado continuar de lá
+  const focarAlvo = useCallback((alvo: HTMLElement) => {
+    if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
+    alvo.focus({ preventScroll: true });
+  }, []);
+
+  const executarRolagem = useCallback(
+    (alvo: HTMLElement) => {
+      if (lenisRef.current && !movimentoReduzido()) {
+        lenisRef.current.scrollTo(alvo, {
+          onComplete: () => focarAlvo(alvo),
+        });
+      } else {
+        window.scrollTo(0, alvo.getBoundingClientRect().top + window.scrollY);
+        focarAlvo(alvo);
+      }
+    },
+    [focarAlvo]
+  );
+
+  // Com a rolagem pausada (menu aberto), guarda o alvo até ela ser retomada
+  const rolarAte = useCallback(
+    (alvo: HTMLElement) => {
+      if (rolagemPausadaRef.current) {
+        alvoPendenteRef.current = alvo;
+        return;
+      }
+      executarRolagem(alvo);
+    },
+    [executarRolagem]
+  );
+
+  // Links para âncoras da página atual deslizam em vez de pular
+  useEffect(() => {
+    const semBarraFinal = (caminho: string) => caminho.replace(/\/$/, '');
+
+    const aoClicar = (event: MouseEvent) => {
+      if (
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+      if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) {
+        return;
+      }
+
+      const url = new URL(link.href, location.href);
+      if (
+        url.origin !== location.origin ||
+        !url.hash ||
+        semBarraFinal(url.pathname) !== semBarraFinal(location.pathname)
+      ) {
+        return;
+      }
+      let id: string;
+      try {
+        id = decodeURIComponent(url.hash.slice(1));
+      } catch {
+        return;
+      }
+      const alvo = document.getElementById(id);
+      if (!alvo) return;
+
+      event.preventDefault();
+      rolarAte(alvo);
+      history.pushState(null, '', url.hash);
+    };
+
+    document.addEventListener('click', aoClicar, true);
+    return () => document.removeEventListener('click', aoClicar, true);
+  }, [rolarAte]);
 
   // Inicializa Lenis e GSAP
   useEffect(() => {
@@ -137,6 +215,7 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
       lenisRef.current.stop();
     }
     document.documentElement.style.overflow = 'hidden';
+    rolagemPausadaRef.current = true;
   };
 
   const retomarRolagem = () => {
@@ -144,6 +223,13 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
       lenisRef.current.start();
     }
     document.documentElement.style.overflow = '';
+    rolagemPausadaRef.current = false;
+
+    const pendente = alvoPendenteRef.current;
+    alvoPendenteRef.current = null;
+    if (pendente) {
+      requestAnimationFrame(() => executarRolagem(pendente));
+    }
   };
 
   const irAoTopo = () => {
@@ -153,16 +239,6 @@ export function ProvedorMovimento({ children }: ProvedorMovimentoProps) {
     }
   };
 
-  const rolarAte = (alvo: HTMLElement) => {
-    if (lenisRef.current && !movimentoReduzido()) {
-      lenisRef.current.scrollTo(alvo, { offset: -DESLOCAMENTO_CABECALHO });
-    } else {
-      window.scrollTo(
-        0,
-        alvo.getBoundingClientRect().top + window.scrollY - DESLOCAMENTO_CABECALHO
-      );
-    }
-  };
 
   const valor: ContextoMovimento = {
     pausarRolagem,
