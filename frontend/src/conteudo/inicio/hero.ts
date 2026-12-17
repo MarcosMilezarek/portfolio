@@ -1,4 +1,4 @@
-import type { Traduzido, ImagemArquivo } from "@/lib/idioma";
+import type { Traduzido } from "@/lib/idioma";
 import type { IdLogo } from "@/components/inicio/LogosTecnologias";
 
 export const hero = {
@@ -45,16 +45,6 @@ export const hero = {
     pt: "Tecnologias com que trabalho",
     en: "Technologies I work with",
   } as Traduzido<string>,
-
-  imagem: {
-    arquivo: "/imagens/ada-lovelace-recorte.png",
-    largura: 974,
-    altura: 1400,
-    alt: {
-      pt: "Retrato de Ada Lovelace, aquarela de Alfred Edward Chalon, c. 1840. Domínio público.",
-      en: "Portrait of Ada Lovelace, watercolor by Alfred Edward Chalon, c. 1840. Public domain.",
-    } as Traduzido<string>,
-  } as ImagemArquivo,
 
   procedencia: {
     titulo: "Portrait of Ada King, Countess of Lovelace (Ada Lovelace)",
