@@ -18,9 +18,9 @@
 .painel {
   --accent: var(--cor-acento-texto);
   --visual-frame-radius: 0.03125em;
-  --fundo-painel: color-mix(in srgb, var(--paleta-secundaria) 15%, var(--paleta-claro));
-  --tinta-painel: var(--paleta-preto);
-  --fundo-placa: var(--paleta-branco);
+  --fundo-painel: color-mix(in srgb, var(--paleta-grafite) 15%, var(--paleta-titanio));
+  --tinta-painel: var(--paleta-grafite);
+  --fundo-placa: var(--paleta-titanio);
   --linha-painel: color-mix(in srgb, currentColor 15%, transparent);
   --trama: linear-gradient(to right, var(--linha-painel) 1px, transparent 1px),
     linear-gradient(to bottom, var(--linha-painel) 1px, transparent 1px);
@@ -73,7 +73,7 @@
   border: 1px solid color-mix(in srgb, currentColor 27%, transparent);
   border-radius: 2px;
   background: var(--fundo-placa);
-  box-shadow: 0 1.2rem 2.6rem color-mix(in srgb, var(--paleta-preto) 24%, transparent);
+  box-shadow: 0 1.2rem 2.6rem color-mix(in srgb, var(--paleta-grafite) 24%, transparent);
 }
 
 .placa::before,
@@ -97,10 +97,10 @@
 }
 
 .painel[data-painel-etapa="02"] {
-  --fundo-painel: var(--paleta-preto);
-  --accent: var(--paleta-destaque);
-  --tinta-painel: var(--paleta-branco);
-  --fundo-placa: color-mix(in srgb, var(--paleta-secundaria) 35%, var(--paleta-preto));
+  --fundo-painel: var(--paleta-grafite);
+  --accent: var(--paleta-lima);
+  --tinta-painel: var(--paleta-titanio);
+  --fundo-placa: color-mix(in srgb, var(--paleta-titanio) 12%, var(--paleta-grafite));
   --trama: radial-gradient(circle, var(--linha-painel) 1px, transparent 1.5px);
 }
 
@@ -114,9 +114,9 @@
 }
 
 .painel[data-painel-etapa="03"] {
-  --fundo-painel: color-mix(in srgb, var(--paleta-destaque) 30%, var(--paleta-claro));
-  --tinta-painel: var(--paleta-preto);
-  --fundo-placa: var(--paleta-branco);
+  --fundo-painel: color-mix(in srgb, var(--paleta-lima) 30%, var(--paleta-titanio));
+  --tinta-painel: var(--paleta-grafite);
+  --fundo-placa: var(--paleta-titanio);
 }
 
 .painel[data-painel-etapa="03"] .placa {
@@ -137,10 +137,10 @@
 }
 
 .painel[data-painel-etapa="04"] {
-  --fundo-painel: var(--paleta-secundaria);
-  --accent: var(--paleta-destaque);
-  --tinta-painel: var(--paleta-branco);
-  --fundo-placa: var(--paleta-preto);
+  --fundo-painel: color-mix(in srgb, var(--paleta-titanio) 18%, var(--paleta-grafite));
+  --accent: var(--paleta-lima);
+  --tinta-painel: var(--paleta-titanio);
+  --fundo-placa: var(--paleta-grafite);
 }
 
 .painel[data-painel-etapa="04"] .placa::before,

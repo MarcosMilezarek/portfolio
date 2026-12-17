@@ -166,43 +166,6 @@ export function revelarItens(): () => void {
   };
 }
 
-// Desloca o elemento em X, de 0 até o valor do token, conforme a rolagem da seção.
-export function paralaxeHorizontal(
-  el: HTMLElement,
-  secao: HTMLElement,
-  sentido: 1 | -1 = -1
-): () => void {
-  registrarPlugins();
-
-  if (movimentoReduzido()) {
-    return () => {};
-  }
-
-  const deslocamento = numeroToken('--deslocamento-paralaxe');
-  if (deslocamento === 0) return () => {};
-
-  const ctx = gsap.context(() => {
-    gsap.fromTo(
-      el,
-      { x: 0 },
-      {
-        x: sentido * deslocamento,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: secao,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.3,
-        },
-      }
-    );
-  });
-
-  return () => {
-    ctx.revert();
-  };
-}
-
 export function focoPorRolagem(opcoes: {
   secao: HTMLElement;
   quantidade: number;

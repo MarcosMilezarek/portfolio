@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
 import type { Idioma } from "@/lib/idioma";
-import { traduzir, caminhoPublico } from "@/lib/idioma";
+import { traduzir } from "@/lib/idioma";
 import { Botao } from "@/components/comum/Botao";
-import { aguardarCarregamento, paralaxeHorizontal, usePodeAnimar } from "@/lib/movimento";
+import { aguardarCarregamento, usePodeAnimar } from "@/lib/movimento";
 import { motion } from "motion/react";
 import Aurora from "@/components/ui/aurora";
 import { SlideUpText, type SlideUpTextRef } from "@/components/ui/slide-up-text";
-import { TiltCard } from "@/components/ui/tilt-card";
 import { Marquee } from "@/components/ui/marquee";
 import { hero } from "@/conteudo/inicio/hero";
 import { logosTecnologias } from "./LogosTecnologias";
@@ -53,15 +51,9 @@ function Entrada({
 
 export default function Hero({ idioma }: HeroProps) {
   const secaoRef = useRef<HTMLElement>(null);
-  const retratoRef = useRef<HTMLDivElement>(null);
   const fraseRef = useRef<SlideUpTextRef>(null);
   const podeAnimar = usePodeAnimar();
   const [fraseCompleta, setFraseCompleta] = useState(false);
-
-  useEffect(() => {
-    if (!secaoRef.current || !retratoRef.current) return;
-    return paralaxeHorizontal(retratoRef.current, secaoRef.current, 1);
-  }, []);
 
   // A frase sobe só depois do fim do carregamento.
   useEffect(() => {
@@ -79,14 +71,7 @@ export default function Hero({ idioma }: HeroProps) {
   const cargoLocal = traduzir(hero.cargoLocal, idioma);
   const botaoEntrar = traduzir(hero.botoes.entrarEmContato, idioma);
   const botaoVer = traduzir(hero.botoes.verProjetos, idioma);
-  const alt = traduzir(hero.imagem.alt, idioma);
   const rotuloTecnologias = traduzir(hero.rotuloTecnologias, idioma);
-
-  // Calcular altura mantendo a proporção do arquivo: 974 × 1400
-  const larguraMobile = 184;
-  const alturaMobile = Math.round(
-    (larguraMobile * hero.imagem.altura) / hero.imagem.largura
-  );
 
   return (
     <section
@@ -96,9 +81,13 @@ export default function Hero({ idioma }: HeroProps) {
       className="tom-escuro bg-fundo text-tinta relative min-h-screen flex flex-col"
       aria-labelledby="titulo-inicio"
     >
-      {/* Fundo animado: luzes da Aurora atrás do retrato e do texto */}
+      {/* Fundo animado: luzes da Aurora atrás do texto */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <Aurora className="h-full w-full" />
+        <Aurora
+          className="h-full w-full"
+          intensity={0.2}
+          colors={["var(--cor-linha-forte)", "var(--cor-acento)", "var(--cor-tinta)"]}
+        />
       </div>
 
       {/* Sem JS não há hidratação: tudo no estado final */}
@@ -106,43 +95,14 @@ export default function Hero({ idioma }: HeroProps) {
         <style>{".entrada-hero,.slide-up-char{opacity:1!important;transform:none!important}"}</style>
       </noscript>
 
-      {/* Desktop portrait - positioned at right edge of viewport */}
-      <div data-retrato className="hidden lg:block absolute z-[6] right-0 top-0 bottom-0 w-auto h-full overflow-hidden">
-        <div ref={retratoRef} className="h-full flex items-end">
-          <TiltCard
-            tiltLimit={6}
-            scale={1.03}
-            perspective={1200}
-            effect="evade"
-            spotlight
-            origem="100% 100%"
-            mascara={caminhoPublico(hero.imagem.arquivo)}
-            className="h-full"
-          >
-            <Image
-              src={caminhoPublico(hero.imagem.arquivo)}
-              alt={alt}
-              width={hero.imagem.largura}
-              height={hero.imagem.altura}
-              priority
-              className="w-auto h-full object-cover"
-            />
-          </TiltCard>
-        </div>
-      </div>
-
       {/* Main content */}
-      <div className="flex-1 flex flex-col justify-center px-5 md:px-16 xl:pl-[calc(4rem+5vw)] py-20 relative z-10 pointer-events-none">
-        <div className="relative flex flex-col gap-8 max-w-2xl pointer-events-auto">
-          {/* Escurece o degradê sob o texto para manter o contraste, com borda suave */}
-          <div
-            aria-hidden="true"
-            className="absolute -inset-x-4 -inset-y-8 md:-inset-x-6 -z-10 bg-fundo/85 shadow-[0_0_56px_40px_color-mix(in_srgb,var(--cor-fundo)_85%,transparent)]"
-          />
+      <div className="flex-1 flex flex-col justify-center items-center px-5 md:px-16 py-20 relative z-10 pointer-events-none">
+        <div className="relative flex flex-col gap-8 max-w-3xl text-center items-center pointer-events-auto">
           <h1 id="titulo-inicio" className="t-hero">
             <SlideUpText
               ref={fraseRef}
               split="words"
+              className="justify-center"
               autoStart={false}
               onComplete={() => setFraseCompleta(true)}
               wordClass="py-[0.12em] -my-[0.12em]"
@@ -153,12 +113,12 @@ export default function Hero({ idioma }: HeroProps) {
           </h1>
 
           <Entrada ativo={fraseCompleta} atraso={0}>
-            <p className="t-corpo-l text-esmaecida">
+            <p className="t-corpo-l text-tinta">
               {cargoLocal}
             </p>
           </Entrada>
 
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-4 flex-wrap justify-center">
             <Entrada ativo={fraseCompleta} atraso={0.08}>
               <Botao
                 variante="principal"
@@ -176,18 +136,6 @@ export default function Hero({ idioma }: HeroProps) {
               </Botao>
             </Entrada>
           </div>
-        </div>
-
-        {/* Mobile portrait */}
-        <div className="lg:hidden mt-12 pointer-events-auto">
-          <Image
-            src={caminhoPublico(hero.imagem.arquivo)}
-            alt={alt}
-            width={larguraMobile}
-            height={alturaMobile}
-            priority
-            className="w-auto h-auto"
-          />
         </div>
       </div>
 
