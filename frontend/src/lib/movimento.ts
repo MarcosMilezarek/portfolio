@@ -167,7 +167,11 @@ export function revelarItens(): () => void {
 }
 
 // Desloca o elemento em X, de 0 até o valor do token, conforme a rolagem da seção.
-export function paralaxeHorizontal(el: HTMLElement, secao: HTMLElement): () => void {
+export function paralaxeHorizontal(
+  el: HTMLElement,
+  secao: HTMLElement,
+  sentido: 1 | -1 = -1
+): () => void {
   registrarPlugins();
 
   if (movimentoReduzido()) {
@@ -182,7 +186,7 @@ export function paralaxeHorizontal(el: HTMLElement, secao: HTMLElement): () => v
       el,
       { x: 0 },
       {
-        x: -deslocamento,
+        x: sentido * deslocamento,
         ease: 'none',
         scrollTrigger: {
           trigger: secao,
