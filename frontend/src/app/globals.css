@@ -26,6 +26,9 @@
   --cab-fundo: var(--paleta-preto);
   --cab-tinta: var(--paleta-branco);
   --cab-linha: #383850;
+  /* Fundo e linha da barra; somem no topo da página inicial */
+  --cab-barra: var(--cab-fundo);
+  --cab-barra-linha: var(--cab-linha);
 
   /* Animation */
   --dur-curta: 240ms; /* estimado */
@@ -91,6 +94,11 @@ html[data-tom-cabecalho='claro'] {
   --cab-fundo: var(--paleta-claro);
   --cab-tinta: var(--paleta-preto);
   --cab-linha: #C9C9C4;
+}
+
+html[data-cabecalho-transparente] {
+  --cab-barra: transparent;
+  --cab-barra-linha: transparent;
 }
 
 @theme inline {

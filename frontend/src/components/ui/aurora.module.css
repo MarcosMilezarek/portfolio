@@ -1,0 +1,18 @@
+@keyframes aurora {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  33% { transform: translate3d(8%, 6%, 0) rotate(12deg) scale(1.08); }
+  66% { transform: translate3d(-6%, 10%, 0) rotate(-8deg) scale(0.96); }
+}
+
+.luz {
+  animation-name: aurora;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .luz {
+    animation: none;
+  }
+}

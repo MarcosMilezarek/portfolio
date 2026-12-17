@@ -18,8 +18,27 @@ export function TomDaRolagem() {
       return cabecalho.getBoundingClientRect().bottom;
     }
 
+    // A Hero (#inicio) deixa o cabeçalho sem fundo e sem linha
+    function obterBlocosTransparentes() {
+      return document.querySelectorAll<HTMLElement>('[data-cabecalho-transparente], #inicio');
+    }
+
+    function definirTransparente(ligado: boolean) {
+      if (ligado) {
+        document.documentElement.dataset.cabecalhoTransparente = '';
+      } else {
+        delete document.documentElement.dataset.cabecalhoTransparente;
+      }
+    }
+
     function aplicarTomInicial() {
       const linha = obterLinhaDoCabecalho();
+      let transparente = false;
+      obterBlocosTransparentes().forEach((bloco) => {
+        const rect = bloco.getBoundingClientRect();
+        if (rect.top <= linha && rect.bottom > linha) transparente = true;
+      });
+      definirTransparente(transparente);
       const blocos = document.querySelectorAll<HTMLElement>('[data-tom]');
       let tomAtual = 'escuro';
 
@@ -55,6 +74,18 @@ export function TomDaRolagem() {
         triggersRef.current.push(trigger);
       });
 
+      obterBlocosTransparentes().forEach((bloco) => {
+        const trigger = ScrollTrigger.create({
+          trigger: bloco,
+          start: () => 'top ' + obterLinhaDoCabecalho(),
+          end: () => 'bottom ' + obterLinhaDoCabecalho(),
+          invalidateOnRefresh: true,
+          onToggle: (self) => definirTransparente(self.isActive),
+        });
+
+        triggersRef.current.push(trigger);
+      });
+
       // Aplica o tom do bloco que já contém a linha ao montar
       aplicarTomInicial();
     }
@@ -85,6 +116,7 @@ export function TomDaRolagem() {
       ScrollTrigger.removeEventListener('refresh', handleRefresh);
       limpazTriggers();
       ctx.revert();
+      definirTransparente(false);
     };
   }, []);
 
