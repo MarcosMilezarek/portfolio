@@ -91,8 +91,6 @@ export default function ComoTrabalho({ idioma }: ComoTrabalhoProps) {
                         inView
                         once
                         delay={index * ATRASO_ENTRE_ETAPAS}
-                        replay={emDestaque}
-                        replaySpeed={12}
                       >
                         {traduzir(etapa.titulo, idioma)}
                       </SpecialText>
