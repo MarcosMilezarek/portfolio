@@ -13,8 +13,6 @@ interface SpecialTextProps {
   className?: string;
   inView?: boolean;
   once?: boolean;
-  replay?: boolean;
-  replaySpeed?: number;
 }
 
 const RANDOM_CHARS = '_!X$0-+*#';
@@ -75,18 +73,12 @@ export function SpecialText({
   className = '',
   inView = false,
   once = true,
-  replay = false,
-  replaySpeed = 12,
 }: SpecialTextProps) {
   const containerRef = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(containerRef, { once, margin: '-100px' });
+  const isInView = useInView(containerRef, { once, margin: '0px 0px -20% 0px' });
   const podeAnimar = usePodeAnimar();
   const shouldAnimate = podeAnimar && (inView ? isInView : true);
   const text = children;
-  const rodando = useRef(false);
-  const jaCompletou = useRef(false);
-  const replayAnterior = useRef(replay);
-  const cancelarReplay = useRef<(() => void) | null>(null);
   const [displayText, setDisplayText] = useState<string>('');
   const palavras = useMemo(
     () =>
@@ -97,20 +89,16 @@ export function SpecialText({
     [text],
   );
 
-  // Roda a sequência de quadros e devolve o cancelamento. `rodando` evita
-  // sobrepor sequências; `jaCompletou` libera o replay depois da primeira entrada.
+  // Roda a sequência de quadros e devolve o cancelamento.
   const tocar = useCallback(
     (velocidade: number, atrasoEmSegundos: number) => {
       const totalSteps = text.length * 4;
       let step = 0;
       let interval: ReturnType<typeof setInterval> | null = null;
-      rodando.current = true;
 
       const tick = () => {
         if (step >= totalSteps - 1) {
           setDisplayText(text);
-          rodando.current = false;
-          jaCompletou.current = true;
           if (interval) {
             clearInterval(interval);
             interval = null;
@@ -137,7 +125,6 @@ export function SpecialText({
         if (interval) {
           clearInterval(interval);
         }
-        rodando.current = false;
       };
     },
     [text],
@@ -149,16 +136,6 @@ export function SpecialText({
     }
     return tocar(speed, delay);
   }, [shouldAnimate, tocar, speed, delay]);
-
-  useEffect(() => {
-    const subiu = replay && !replayAnterior.current;
-    replayAnterior.current = replay;
-    if (subiu && podeAnimar && jaCompletou.current && !rodando.current) {
-      cancelarReplay.current = tocar(replaySpeed, 0);
-    }
-  }, [replay, podeAnimar, tocar, replaySpeed]);
-
-  useEffect(() => () => cancelarReplay.current?.(), [tocar]);
 
   // O texto final fica no HTML (leitores de tela e HTML exportado). Com o
   // movimento permitido, cada letra real fica invisível no fluxo (reserva a
