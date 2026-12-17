@@ -26,19 +26,19 @@ interface GradientParams {
   shapeSize: number;
 }
 
-// Preset Mist do registro; as cores vêm dos tokens do tema (fundo e paleta secundária).
-const MIST: GradientParams = {
-  rotation: 0,
-  proportion: 33,
-  scale: 0.48,
-  speed: 39,
-  distortion: 4,
-  swirl: 65,
-  swirlIterations: 5,
-  softness: 100,
-  offset: -235,
-  shape: "Edge",
-  shapeSize: 48,
+// Preset Prism do registro; as cores vêm dos tokens do tema.
+const PRISM: GradientParams = {
+  rotation: -50,
+  proportion: 1,
+  scale: 0.01,
+  speed: 30,
+  distortion: 0,
+  swirl: 50,
+  swirlIterations: 16,
+  softness: 47,
+  offset: -299,
+  shape: "Checks",
+  shapeSize: 45,
 };
 
 // Limite da densidade de pixels: o degradê é suave e não precisa de mais.
@@ -62,14 +62,15 @@ export default function AnimatedGradient({
     const container = containerRef.current;
     if (!container) return;
 
-    const params: GradientParams = { ...MIST, speed: speed ?? MIST.speed };
+    const params: GradientParams = { ...PRISM, speed: speed ?? PRISM.speed };
 
     // Cores lidas dos tokens no contêiner (tom da seção). Valor vazio ou ilegível: não
     // desenha e o fundo da seção continua visível.
     const estilo = getComputedStyle(container);
     const fundo = estilo.getPropertyValue("--cor-fundo").trim();
     const mancha = estilo.getPropertyValue("--paleta-secundaria").trim();
-    if (!corLegivel(fundo) || !corLegivel(mancha)) return;
+    const claro = estilo.getPropertyValue("--cor-tinta").trim();
+    if (!corLegivel(fundo) || !corLegivel(mancha) || !corLegivel(claro)) return;
 
     // O canvas nasce aqui (e não no JSX) para que cada montagem tenha um contexto novo,
     // já que um contexto liberado não volta a servir ao mesmo elemento.
@@ -177,7 +178,7 @@ export default function AnimatedGradient({
     const ritmo = (params.speed / 100) * 5;
     const c1 = hexToRgba(fundo);
     const c2 = hexToRgba(mancha);
-    const c3 = hexToRgba(fundo);
+    const c3 = hexToRgba(claro);
 
     // Tempo do degradê em segundos; só avança enquanto o laço roda.
     let decorrido = 0;
