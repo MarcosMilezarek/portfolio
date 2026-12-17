@@ -7,7 +7,7 @@ import { traduzir, caminhoPublico } from "@/lib/idioma";
 import { Botao } from "@/components/comum/Botao";
 import { aguardarCarregamento, paralaxeHorizontal, usePodeAnimar } from "@/lib/movimento";
 import { motion } from "motion/react";
-import AnimatedGradient from "@/components/ui/animated-gradient";
+import Aurora from "@/components/ui/aurora";
 import { SlideUpText, type SlideUpTextRef } from "@/components/ui/slide-up-text";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { Marquee } from "@/components/ui/marquee";
@@ -96,8 +96,10 @@ export default function Hero({ idioma }: HeroProps) {
       className="tom-escuro bg-fundo text-tinta relative min-h-screen flex flex-col"
       aria-labelledby="titulo-inicio"
     >
-      {/* Fundo animado: atrás do retrato e do texto; sem WebGL2 fica o fundo da seção */}
-      <AnimatedGradient />
+      {/* Fundo animado: luzes da Aurora atrás do retrato e do texto */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <Aurora className="h-full w-full" />
+      </div>
 
       {/* Sem JS não há hidratação: tudo no estado final */}
       <noscript>
