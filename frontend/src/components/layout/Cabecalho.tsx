@@ -105,9 +105,9 @@ export default function Cabecalho({
     <>
       <header
         data-cabecalho
-        className="fixed top-0 left-0 right-0 h-14 md:h-16 z-40 flex items-center justify-between px-5 md:px-16 border-b border-[var(--cab-linha)]"
+        className="fixed top-0 left-0 right-0 h-14 md:h-16 z-40 flex items-center justify-between px-5 md:px-16 border-b border-[var(--cab-barra-linha)]"
         style={{
-          backgroundColor: 'var(--cab-fundo)',
+          backgroundColor: 'var(--cab-barra)',
           transition: `background-color var(--duracao-tom) var(--curva-tom), border-color var(--duracao-tom) var(--curva-tom), color var(--duracao-tom) var(--curva-tom)`,
         }}
       >
