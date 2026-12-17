@@ -9,6 +9,7 @@ import { aguardarCarregamento, paralaxeHorizontal, usePodeAnimar } from "@/lib/m
 import { motion } from "motion/react";
 import AnimatedGradient from "@/components/ui/animated-gradient";
 import { SlideUpText, type SlideUpTextRef } from "@/components/ui/slide-up-text";
+import { TiltCard } from "@/components/ui/tilt-card";
 import { Marquee } from "@/components/ui/marquee";
 import { hero } from "@/conteudo/inicio/hero";
 import { logosTecnologias } from "./LogosTecnologias";
@@ -59,7 +60,7 @@ export default function Hero({ idioma }: HeroProps) {
 
   useEffect(() => {
     if (!secaoRef.current || !retratoRef.current) return;
-    return paralaxeHorizontal(retratoRef.current, secaoRef.current);
+    return paralaxeHorizontal(retratoRef.current, secaoRef.current, 1);
   }, []);
 
   // A frase sobe só depois do fim do carregamento.
@@ -96,7 +97,7 @@ export default function Hero({ idioma }: HeroProps) {
       aria-labelledby="titulo-inicio"
     >
       {/* Fundo animado: atrás do retrato e do texto; sem WebGL2 fica o fundo da seção */}
-      <AnimatedGradient speed={20} />
+      <AnimatedGradient />
 
       {/* Sem JS não há hidratação: tudo no estado final */}
       <noscript>
@@ -104,22 +105,33 @@ export default function Hero({ idioma }: HeroProps) {
       </noscript>
 
       {/* Desktop portrait - positioned at right edge of viewport */}
-      <div data-retrato className="hidden lg:block absolute z-[6] right-0 xl:right-[4vw] top-0 bottom-0 w-auto h-full overflow-hidden">
+      <div data-retrato className="hidden lg:block absolute z-[6] right-0 top-0 bottom-0 w-auto h-full overflow-hidden">
         <div ref={retratoRef} className="h-full flex items-end">
-          <Image
-            src={caminhoPublico(hero.imagem.arquivo)}
-            alt={alt}
-            width={hero.imagem.largura}
-            height={hero.imagem.altura}
-            priority
-            className="w-auto h-full object-cover"
-          />
+          <TiltCard
+            tiltLimit={6}
+            scale={1.03}
+            perspective={1200}
+            effect="evade"
+            spotlight
+            origem="100% 100%"
+            mascara={caminhoPublico(hero.imagem.arquivo)}
+            className="h-full"
+          >
+            <Image
+              src={caminhoPublico(hero.imagem.arquivo)}
+              alt={alt}
+              width={hero.imagem.largura}
+              height={hero.imagem.altura}
+              priority
+              className="w-auto h-full object-cover"
+            />
+          </TiltCard>
         </div>
       </div>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col justify-center px-5 md:px-16 xl:pl-[calc(4rem+5vw)] py-20 relative z-10">
-        <div className="relative flex flex-col gap-8 max-w-2xl">
+      <div className="flex-1 flex flex-col justify-center px-5 md:px-16 xl:pl-[calc(4rem+5vw)] py-20 relative z-10 pointer-events-none">
+        <div className="relative flex flex-col gap-8 max-w-2xl pointer-events-auto">
           {/* Escurece o degradê sob o texto para manter o contraste, com borda suave */}
           <div
             aria-hidden="true"
@@ -165,7 +177,7 @@ export default function Hero({ idioma }: HeroProps) {
         </div>
 
         {/* Mobile portrait */}
-        <div className="lg:hidden mt-12">
+        <div className="lg:hidden mt-12 pointer-events-auto">
           <Image
             src={caminhoPublico(hero.imagem.arquivo)}
             alt={alt}
