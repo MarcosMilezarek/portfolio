@@ -90,6 +90,7 @@ export default function Sobre({ idioma }: SobreProps) {
 
                 <BlurReveal
                   inView
+                  delay={index * 0.08}
                   className="t-valor text-tinta min-w-0 [transition:translate_var(--dur-marcador)_var(--curva-traco)] motion-safe:group-hover/linha:translate-x-1"
                 >
                   {traduzir(topico.valor, idioma)}
@@ -97,7 +98,7 @@ export default function Sobre({ idioma }: SobreProps) {
 
                 <BlurReveal
                   inView
-                  delay={0.2}
+                  delay={index * 0.08 + 0.15}
                   className="t-corpo-s text-esmaecida min-w-0 col-start-2 lg:col-start-auto [transition:translate_var(--dur-marcador)_var(--curva-traco)] motion-safe:group-hover/linha:translate-x-1"
                 >
                   {traduzir(topico.detalhes, idioma)}
