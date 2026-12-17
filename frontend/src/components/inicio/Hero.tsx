@@ -81,7 +81,7 @@ export default function Hero({ idioma }: HeroProps) {
       className="tom-escuro bg-fundo text-tinta relative min-h-screen flex flex-col"
       aria-labelledby="titulo-inicio"
     >
-      {/* Fundo animado: luzes da Aurora atrás do retrato e do texto */}
+      {/* Fundo animado: luzes da Aurora atrás do texto */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Aurora
           className="h-full w-full"
@@ -102,6 +102,7 @@ export default function Hero({ idioma }: HeroProps) {
             <SlideUpText
               ref={fraseRef}
               split="words"
+              className="justify-center"
               autoStart={false}
               onComplete={() => setFraseCompleta(true)}
               wordClass="py-[0.12em] -my-[0.12em]"
